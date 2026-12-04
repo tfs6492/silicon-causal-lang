@@ -1,0 +1,18 @@
+# Frozen prompt version for the production runs (main, robustness, large-N).
+#
+# scripts/run.py refuses to run if the prompt version computed from the current
+# templates (config/prompts/*.txt, the rendered survey pages in
+# config/vignettes.yaml, and the answer schema) differs from this one, unless
+# it is given --allow-unfrozen (for tests only). Comments and analysis codes in
+# config/vignettes.yaml do not change the version.
+#
+# To change the prompt deliberately: edit, run a new pilot, and only then
+# update this file, recording why below.
+
+prompt_version: 595ec25e66
+frozen_on: 2026-12-04
+based_on_pilot: pilot_v2   # 120 real students x Claude Haiku 5.5, Gemini 3.8 Flash, DeepSeek V4.1 Flash; 1,440/1,440 valid pages
+reason: >-
+  The real-student pilot showed no prompt problems (no malformed or out-of-role answers, no
+  retries). Differences from the students (exaggerated responses to "caused"/"led to", lower and
+  less varied answers) are the RQ3 outcome and are deliberately not tuned away.

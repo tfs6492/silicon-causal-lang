@@ -15,8 +15,8 @@ Part of the API pricing set for the silicon-sampling study (see [API_pricing.md]
 | Gemini 3.5 Flash-Lite | Standard | \$0.30 | \$0.03 | none | \$2.50 |
 | Gemini 3.8 Flash | Standard, until 2026-12-31 | \$0.75 | \$0.075 | none | \$3.75 |
 | Gemini 4 Hydrogen | Batch | \$0.75 | \$0.0375 | none | \$3.75 |
-| Gemini 3.1 Pro Preview | Batch | \$1.00 | \$0.20 | none | \$6.00 |
 | Gemini 3.8 Flash | Standard, from 2027-01-01 | \$1.50 | \$0.15 | none | \$7.50 |
+| Gemini 3.1 Pro Preview | Batch | \$1.00 | \$0.20 | none | \$6.00 |
 | Gemini 4 Hydrogen | Standard | \$1.50 | \$0.075 | none | \$7.50 |
 | Gemini 4 Neon | Batch | \$1.50 | \$0.075 | none | \$7.50 |
 | Gemini 4 Carbon | Batch | \$2.00 | \$0.10 | none | \$10.00 |
@@ -29,52 +29,52 @@ Part of the API pricing set for the silicon-sampling study (see [API_pricing.md]
 - **Announced price changes:** Gemini 4 Carbon and Argon doubled on 2026-12-01 (now \$4.00 / \$20.00 Standard). Gemini 3.8 Flash doubles on 2027-01-01 (\$0.75 / \$3.75 to \$1.50 / \$7.50). Run the 3.8 Flash main study before January if possible.
 - **Batch and Flex** are 50% off Standard on every listed model; Priority costs 1.8x.
 - **Caching:** implicit caching is automatic but needs at least 4,096 input tokens on Gemini 3 and 4 models. Our prompts are under 3,000 tokens, so no cache discount is modeled. Padding the prefix past 4,096 tokens would cost more than it saves.
-- **No temperature on 3.8 Flash:** Google's docs mark `temperature`, `top_p`, `top_k` as deprecated and ignored. Thinking can't go below `LOW` on 3.8 Flash; Gemini 3.1 Flash-Lite supports `MINIMAL`. 300 thinking tokens per request are assumed for every model except 3.1 Flash-Lite.
+- **No temperature on 3.8 Flash:** Google's docs mark `temperature`, `top_p`, `top_k` as deprecated and ignored. Thinking can't go below `LOW` on 3.8 Flash; Gemini 3.1 Flash-Lite supports `MINIMAL`. In the smoke test both reported 0 thinking tokens at those settings; 300 per request is assumed for the untested Gemini models.
 - **Prompt-size threshold:** 3.1 Pro Preview charges more above 200K tokens; doesn't apply.
 
 ## Cost estimates for this project
 
-Workload (estimated, not yet measured): main run = 1,194 personas (721 wave 1 + 473 wave 2, the original study's n) x 4 vignettes = 4,776 requests. Each persona is a 4-turn conversation; per request a shared cacheable prefix of 650 tokens (wave 1) or 1,850 tokens (wave 2, includes the course-material primer), plus 610 tokens of persona, vignettes and earlier answers on average, and 40 visible output tokens; plus 3% retries.
+Workload (**measured** in the 2026-12-01 smoke test, full 4-turn conversations): main run = 1,137 personas (664 wave 1 = every consenting student + 473 wave 2, the paper's n) x 4 survey pages = 4,548 requests. Each persona is a 4-turn conversation; each page shows a vignette and six questions with all answer options, and earlier pages are resent. On Claude a request averages a 1,084/1,906-token cached prefix (wave 1/wave 2) plus ~1,600 other input tokens and 49 output tokens; Gemini and Mistral count the same prompts as ~1,700-2,200 input tokens in total and 44-54 output tokens. Plus 3% retries.
 
-### A. One main run (1,194 personas, 4,776 requests)
+### A. One main run (1,137 personas, 4,548 requests)
 
 | Model (mode) | Thinking assumed | Expected | No cache | +1,000 thinking | Per 1,000 requests |
 |----|----|----|----|----|----|
-| Gemini 3.1 Flash-Lite (Batch) | off | \$1.21 | \$1.21 | \$4.90 | \$0.25 |
-| Gemini 3.1 Flash-Lite (Standard) | off | \$2.43 | \$2.43 | \$9.81 | \$0.51 |
-| Gemini 3.5 Flash-Lite (Batch) | 300/request | \$3.37 | \$3.37 | \$9.52 | \$0.71 |
-| Gemini 3.8 Flash (Batch, until 2026-12-31) | 300/request | \$6.34 | \$6.34 | \$16 | \$1.33 |
-| Gemini 3.5 Flash-Lite (Standard) | 300/request | \$6.74 | \$6.74 | \$19 | \$1.41 |
-| Gemini 3.8 Flash (Standard, until 2026-12-31) | 300/request | \$13 | \$13 | \$31 | \$2.65 |
-| Gemini 4 Hydrogen (Batch) | 300/request | \$13 | \$13 | \$31 | \$2.65 |
-| Gemini 3.1 Pro Preview (Batch) | 300/request | \$19 | \$19 | \$48 | \$3.89 |
-| Gemini 3.8 Flash (Standard, from 2027-01-01) | 300/request | \$25 | \$25 | \$62 | \$5.31 |
-| Gemini 4 Hydrogen (Standard) | 300/request | \$25 | \$25 | \$62 | \$5.31 |
-| Gemini 4 Neon (Batch) | 300/request | \$25 | \$25 | \$62 | \$5.31 |
-| Gemini 4 Carbon (Batch) | 300/request | \$34 | \$34 | \$83 | \$7.08 |
-| Gemini 4 Argon (Batch) | 300/request | \$34 | \$34 | \$83 | \$7.08 |
-| Gemini 4 Carbon (Standard) | 300/request | \$68 | \$68 | \$166 | \$14 |
+| Gemini 3.1 Flash-Lite (Batch) | off | \$1.32 | \$1.32 | \$4.83 | \$0.29 |
+| Gemini 3.1 Flash-Lite (Standard) | off | \$2.64 | \$2.64 | \$9.66 | \$0.58 |
+| Gemini 3.5 Flash-Lite (Batch) | 300/request | \$3.43 | \$3.43 | \$9.28 | \$0.75 |
+| Gemini 3.8 Flash (Batch, until 2026-12-31) | off | \$3.86 | \$3.86 | \$13 | \$0.85 |
+| Gemini 3.5 Flash-Lite (Standard) | 300/request | \$6.86 | \$6.86 | \$19 | \$1.51 |
+| Gemini 3.8 Flash (Standard, until 2026-12-31) | off | \$7.72 | \$7.72 | \$25 | \$1.70 |
+| Gemini 4 Hydrogen (Batch) | 300/request | \$13 | \$13 | \$31 | \$2.86 |
+| Gemini 3.8 Flash (Standard, from 2027-01-01) | off | \$15 | \$15 | \$51 | \$3.40 |
+| Gemini 3.1 Pro Preview (Batch) | 300/request | \$19 | \$19 | \$47 | \$4.17 |
+| Gemini 4 Hydrogen (Standard) | 300/request | \$26 | \$26 | \$61 | \$5.71 |
+| Gemini 4 Neon (Batch) | 300/request | \$26 | \$26 | \$61 | \$5.71 |
+| Gemini 4 Carbon (Batch) | 300/request | \$35 | \$35 | \$81 | \$7.62 |
+| Gemini 4 Argon (Batch) | 300/request | \$35 | \$35 | \$81 | \$7.62 |
+| Gemini 4 Carbon (Standard) | 300/request | \$69 | \$69 | \$163 | \$15 |
 
 ### B. By stage of the plan
 
-Main plan = pilot (120 personas) + 3 prompt-development rounds (360) + main run (1,194) + one robustness run with alternate prompt wording (1,194). Large-N plan = main plan + a 12,000-persona run (1,000 per condition per wave). Every plan is **per model**; RQ3 multiplies it by the number of models.
+Main plan = pilot (120 personas) + 3 prompt-development rounds (360) + main run (1,137) + one robustness run with randomized topic order (1,137). Large-N plan = main plan + a 12,000-persona run (1,000 per condition per wave). Every plan is **per model**; RQ3 multiplies it by the number of models.
 
 | Model (mode) | Pilot | Prompt dev | Main run | Robustness | **Main plan total** | Large-N run | Large-N plan total |
 |----|----|----|----|----|----|----|----|
-| Gemini 3.1 Flash-Lite (Batch) | \$0.13 | \$0.39 | \$1.21 | \$1.21 | **\$2.95** | \$13 | \$16 |
-| Gemini 3.1 Flash-Lite (Standard) | \$0.26 | \$0.78 | \$2.43 | \$2.43 | **\$5.90** | \$26 | \$32 |
-| Gemini 3.5 Flash-Lite (Batch) | \$0.35 | \$1.04 | \$3.37 | \$3.37 | **\$8.13** | \$35 | \$43 |
-| Gemini 3.8 Flash (Batch, until 2026-12-31) | \$0.66 | \$1.98 | \$6.34 | \$6.34 | **\$15** | \$66 | \$81 |
-| Gemini 3.5 Flash-Lite (Standard) | \$0.70 | \$2.09 | \$6.74 | \$6.74 | **\$16** | \$70 | \$86 |
-| Gemini 3.8 Flash (Standard, until 2026-12-31) | \$1.32 | \$3.96 | \$13 | \$13 | **\$31** | \$132 | \$163 |
-| Gemini 4 Hydrogen (Batch) | \$1.32 | \$3.96 | \$13 | \$13 | **\$31** | \$132 | \$163 |
-| Gemini 3.1 Pro Preview (Batch) | \$1.93 | \$5.78 | \$19 | \$19 | **\$45** | \$193 | \$238 |
-| Gemini 3.8 Flash (Standard, from 2027-01-01) | \$2.64 | \$7.92 | \$25 | \$25 | **\$61** | \$264 | \$325 |
-| Gemini 4 Hydrogen (Standard) | \$2.64 | \$7.92 | \$25 | \$25 | **\$61** | \$264 | \$325 |
-| Gemini 4 Neon (Batch) | \$2.64 | \$7.92 | \$25 | \$25 | **\$61** | \$264 | \$325 |
-| Gemini 4 Carbon (Batch) | \$3.52 | \$11 | \$34 | \$34 | **\$82** | \$352 | \$434 |
-| Gemini 4 Argon (Batch) | \$3.52 | \$11 | \$34 | \$34 | **\$82** | \$352 | \$434 |
-| Gemini 4 Carbon (Standard) | \$7.04 | \$21 | \$68 | \$68 | **\$163** | \$704 | \$867 |
+| Gemini 3.1 Flash-Lite (Batch) | \$0.14 | \$0.43 | \$1.32 | \$1.32 | **\$3.20** | \$14 | \$17 |
+| Gemini 3.1 Flash-Lite (Standard) | \$0.28 | \$0.85 | \$2.64 | \$2.64 | **\$6.41** | \$28 | \$35 |
+| Gemini 3.5 Flash-Lite (Batch) | \$0.36 | \$1.09 | \$3.43 | \$3.43 | **\$8.32** | \$36 | \$45 |
+| Gemini 3.8 Flash (Batch, until 2026-12-31) | \$0.42 | \$1.25 | \$3.86 | \$3.86 | **\$9.38** | \$42 | \$51 |
+| Gemini 3.5 Flash-Lite (Standard) | \$0.73 | \$2.19 | \$6.86 | \$6.86 | **\$17** | \$73 | \$90 |
+| Gemini 3.8 Flash (Standard, until 2026-12-31) | \$0.83 | \$2.49 | \$7.72 | \$7.72 | **\$19** | \$83 | \$102 |
+| Gemini 4 Hydrogen (Batch) | \$1.39 | \$4.16 | \$13 | \$13 | **\$32** | \$139 | \$170 |
+| Gemini 3.8 Flash (Standard, from 2027-01-01) | \$1.66 | \$4.98 | \$15 | \$15 | **\$38** | \$166 | \$204 |
+| Gemini 3.1 Pro Preview (Batch) | \$2.02 | \$6.07 | \$19 | \$19 | **\$46** | \$202 | \$248 |
+| Gemini 4 Hydrogen (Standard) | \$2.77 | \$8.32 | \$26 | \$26 | **\$63** | \$277 | \$340 |
+| Gemini 4 Neon (Batch) | \$2.77 | \$8.32 | \$26 | \$26 | **\$63** | \$277 | \$340 |
+| Gemini 4 Carbon (Batch) | \$3.70 | \$11 | \$35 | \$35 | **\$84** | \$370 | \$454 |
+| Gemini 4 Argon (Batch) | \$3.70 | \$11 | \$35 | \$35 | **\$84** | \$370 | \$454 |
+| Gemini 4 Carbon (Standard) | \$7.40 | \$22 | \$69 | \$69 | **\$168** | \$740 | \$908 |
 
 ### C. Against your ~\$10 Gemini credit
 
@@ -82,24 +82,24 @@ Paid (non-free-tier) cost of the main plan. Free-tier models can run the pilot a
 
 | Model (mode) | Main plan | Share of \$10 | Main runs per \$10 | Large-N plan fits? |
 |----|----|----|----|----|
-| Gemini 3.1 Flash-Lite (Batch) | \$2.95 | 29% | 8 | no (\$16) |
-| Gemini 3.1 Flash-Lite (Standard) | \$5.90 | 59% | 4 | no (\$32) |
-| Gemini 3.5 Flash-Lite (Batch) | \$8.13 | 81% | 2 | no (\$43) |
-| Gemini 3.5 Flash-Lite (Standard) | \$16 | 163% | 1 | no (\$86) |
-| Gemini 3.8 Flash (Batch, until 2026-12-31) | \$15 | 153% | 1 | no (\$81) |
-| Gemini 3.8 Flash (Standard, until 2026-12-31) | \$31 | 306% | 0 | no (\$163) |
-| Gemini 3.8 Flash (Standard, from 2027-01-01) | \$61 | 613% | 0 | no (\$325) |
-| Gemini 4 Hydrogen (Batch) | \$31 | 306% | 0 | no (\$163) |
-| Gemini 4 Hydrogen (Standard) | \$61 | 613% | 0 | no (\$325) |
-| Gemini 3.1 Pro Preview (Batch) | \$45 | 449% | 0 | no (\$238) |
-| Gemini 4 Neon (Batch) | \$61 | 613% | 0 | no (\$325) |
-| Gemini 4 Carbon (Batch) | \$82 | 817% | 0 | no (\$434) |
-| Gemini 4 Carbon (Standard) | \$163 | 1634% | 0 | no (\$867) |
-| Gemini 4 Argon (Batch) | \$82 | 817% | 0 | no (\$434) |
+| Gemini 3.1 Flash-Lite (Batch) | \$3.20 | 32% | 7 | no (\$17) |
+| Gemini 3.1 Flash-Lite (Standard) | \$6.41 | 64% | 3 | no (\$35) |
+| Gemini 3.5 Flash-Lite (Batch) | \$8.32 | 83% | 2 | no (\$45) |
+| Gemini 3.5 Flash-Lite (Standard) | \$17 | 166% | 1 | no (\$90) |
+| Gemini 3.8 Flash (Batch, until 2026-12-31) | \$9.38 | 94% | 2 | no (\$51) |
+| Gemini 3.8 Flash (Standard, until 2026-12-31) | \$19 | 188% | 1 | no (\$102) |
+| Gemini 3.8 Flash (Standard, from 2027-01-01) | \$38 | 375% | 0 | no (\$204) |
+| Gemini 4 Hydrogen (Batch) | \$32 | 315% | 0 | no (\$170) |
+| Gemini 4 Hydrogen (Standard) | \$63 | 631% | 0 | no (\$340) |
+| Gemini 3.1 Pro Preview (Batch) | \$46 | 461% | 0 | no (\$248) |
+| Gemini 4 Neon (Batch) | \$63 | 631% | 0 | no (\$340) |
+| Gemini 4 Carbon (Batch) | \$84 | 841% | 0 | no (\$454) |
+| Gemini 4 Carbon (Standard) | \$168 | 1682% | 0 | no (\$908) |
+| Gemini 4 Argon (Batch) | \$84 | 841% | 0 | no (\$454) |
 
 ## Caveats
 
-- **Token counts are estimates from the prompt design, not measurements.** The pilot (120 personas) reports exact usage per vendor; re-run this script with measured values before the main run. Tokenizers differ by 10-30% across vendors.
-- **Thinking is the largest unknown.** Where a model can't turn thinking off (or it's unverified), the Expected column assumes 300 thinking tokens per request; the +1,000 column is the bound for a model that reasons at length before answering.
+- **Token counts come from a 2-persona smoke test,** not a full pilot. The pilot (120 personas) gives better averages; re-run this script with them before the main run. Any prompt change also changes these counts.
+- **Thinking dominates cost where it can't be turned off.** Measured values are used where tested; untested models that always think are assumed at 300 tokens per request, and the +1,000 column is the bound for one that reasons at length.
 - **Caching is assumed** (90% of prefix tokens) for Claude and Mistral; the no-cache column is the bound. Gemini's implicit caching needs 4,096+ input tokens on Gemini 3/4 models, which our prompts don't reach, so Gemini is modeled without caching.
 - **Prices change.** Re-check the vendor's page before the main run; dates of announced changes are in each vendor doc.

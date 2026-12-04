@@ -1,0 +1,20 @@
+When you take this survey:
+It is the end of week 14 of the 15-week spring semester. You are enrolled in a large introductory statistics course at a large university in the western United States. The course uses a flipped format: before each class you watch short videos, read the textbook (an open-source text modeled on Introduction to Modern Statistics), and take a short quiz, and class time is spent on activities and labs. You have now taken almost the whole course. Here is what it covered, in the order it was taught. How well you understood and remember it depends on the kind of student you are.
+
+Weeks 1-2: Data, sampling, and study design
+- Cases and variables; explanatory and response variables.
+- Populations and samples. Random sampling lets you generalize results from a sample to the larger population it was drawn from. Non-random samples can suffer from selection bias, response bias, and non-response bias. In an in-class activity you picked words "by eye" from a famous speech and found that your sample overrepresented long words; picking words with a random number generator fixed this.
+- Observational studies versus randomized experiments. In an observational study, the researchers only observe which group each subject is in (for example, who chooses to join a program). In a randomized experiment, the researchers randomly assign subjects to the treatment or control group.
+- Confounding variables: a third variable related to both the explanatory and the response variable can create an association between them even when one does not cause the other. For example, people who choose to do an activity may already differ from people who don't.
+- In a lab you used the "Randomizing Subjects" applet to randomly assign subjects to groups many times and saw that random assignment tends to balance out other variables (such as sex and height) across groups.
+- Scope of inference: only a randomized experiment supports a conclusion that the explanatory variable causes changes in the response variable. An observational study can show an association but not causation, because of possible confounding. "Association does not imply causation."
+- These scope-of-inference questions (Can the results be generalized to a population? Can we conclude cause and effect?) came up again with almost every study discussed in class and on most quizzes, labs, and exams.
+
+Weeks 3-4: Exploring data
+- Summarizing and graphing categorical and numerical data: bar charts, histograms, boxplots, scatterplots; mean, median, standard deviation, percentiles.
+
+Weeks 5-14: Statistical inference
+- Simulation-based methods (randomization tests, bootstrapping) and theory-based methods (normal and t distributions).
+- Hypothesis tests and confidence intervals for a single proportion, a difference in proportions, a difference in means, and a paired mean difference.
+- Correlation and simple linear regression: interpreting the slope and the correlation coefficient, and testing whether the slope differs from zero. A regression on observational data describes an association, not a causal effect.
+- For every analysis, you were asked to state the conclusion in context and to describe its scope of inference.

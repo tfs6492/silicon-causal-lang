@@ -10,101 +10,100 @@ Rate sheets and cost estimates for the three API vendors considered for the sili
 
 ## Bottom line
 
-- **At the original sample size the study is cheap per model.** A full main plan (pilot, prompt development, main run, robustness run) costs \$0.67 on Claude Haiku 5.5 (Batch), \$1.75 on Mistral Small 4, \$2.95 on Gemini 3.1 Flash-Lite (Batch) and \$15 on Gemini 3.8 Flash (Batch).
-- **Your ~\$10 Mistral credit covers four models** (Mistral Small 4, GLM 5.3 Flash, DeepSeek V4.1 Flash, plus a Mistral Large 4 main run): \$8.65 in all. **Your ~\$10 Gemini credit covers two** (3.1 Flash-Lite in full, 3.8 Flash main run with the pilot on the free tier): \$9.29. Details in [What fits in your credits](#what-fits-in-your-credits).
-- **Claude has no credit; a \$15 purchase covers Haiku 5.5 and Sonnet 5.5** via Batch (\$14). Haiku alone fits in the \$5 minimum.
-- **The large-N run (12,000 personas per model) does not fit the credits** except on the cheapest models; the whole 8-model panel costs \$47 at the original N and \$246 with the large-N run. Use large N for one or two models at most.
-- **Frontier tiers are out of budget for routine use:** Opus 5.5, Fable 5.2, Gemini 4 Neon/Carbon/Argon and 3.1 Pro cost \$45-\$163 per main plan.
+- **At the original sample size the study is cheap per model.** A full main plan (pilot, prompt development, main run, robustness run) costs \$1.29 on Claude Haiku 5.5 (Batch), \$2.46 on Mistral Small 4, \$3.20 on Gemini 3.1 Flash-Lite (Batch) and \$9.38 on Gemini 3.8 Flash (Batch).
+- **Your ~\$10 Mistral credit covers three models** (Mistral Small 4 and GLM 5.3 Flash in full, DeepSeek V4.1 Flash pilot + main run): \$7.16. **Your ~\$10 Gemini credit covers two** (3.1 Flash-Lite in full, 3.8 Flash main run with the pilot on the free tier): \$7.07. Details in [What fits in your credits](#what-fits-in-your-credits).
+- **Mistral Large 4 doesn't fit.** It can't turn reasoning off (lowest level `low`) and used ~1,400 output tokens per page in the smoke test, so one main run costs \$18 at Standard rates (\$9.18 if Batch applies).
+- **Claude has no credit; a \$15 purchase covers Haiku 5.5 in full plus a Sonnet 5.5 main run** via Batch (\$12). Haiku alone fits in the \$5 minimum.
+- **The large-N run (12,000 personas per model) does not fit the credits** except on the cheapest models (about \$7 on Haiku 5.5 Batch). Use large N for one model at most.
+- **Frontier tiers are out of budget:** Opus 5.5, Fable 5.2, Gemini 4 Neon/Carbon and 3.1 Pro cost \$46-\$168 per main plan.
 - **Design constraint, not a cost:** Claude and Gemini 3.8 Flash no longer accept `temperature`. Variation across synthetic respondents has to come from persona sampling, not sampling temperature. See the backend plan.
 
 ## What fits in your credits
 
 | Vendor | Model (mode) | What it covers | Cost |
 |----|----|----|----|
-| Mistral | Mistral Small 4 (Standard) | full main plan | \$1.75 |
-| Mistral | Z.ai GLM 5.3 Flash, hosted by Mistral (Standard) | full main plan | \$1.89 |
-| Mistral | DeepSeek V4.1 Flash, hosted by Mistral (Standard) | full main plan | \$3.22 |
-| Mistral | Mistral Large 4 (Batch (50%, assumed)) | pilot + main run (Standard if Batch is unavailable: see note) | \$1.79 |
-| Google | Gemini 3.1 Flash-Lite (Batch) | full main plan | \$2.95 |
-| Google | Gemini 3.8 Flash (Batch, until 2026-12-31) | main run only; pilot and prompt dev on the free tier | \$6.34 |
-| Anthropic | Claude Haiku 5.5 (Batch, 1-hour cache) | full main plan | \$0.67 |
-| Anthropic | Claude Sonnet 5.5 (Batch, 1-hour cache) | full main plan | \$13 |
+| Mistral | Mistral Small 4 (Standard) | full main plan | \$2.46 |
+| Mistral | Z.ai GLM 5.3 Flash, hosted by Mistral (Standard) | full main plan | \$2.54 |
+| Mistral | DeepSeek V4.1 Flash, hosted by Mistral (Standard) | pilot + main run | \$2.16 |
+| Google | Gemini 3.1 Flash-Lite (Batch) | full main plan | \$3.20 |
+| Google | Gemini 3.8 Flash (Batch, until 2026-12-31) | main run; pilot and prompt dev on the free tier | \$3.86 |
+| Anthropic | Claude Haiku 5.5 (Batch, 1-hour cache) | full main plan | \$1.29 |
+| Anthropic | Claude Sonnet 5.5 (Batch, 1-hour cache) | main run (prompt frozen on Haiku) | \$10 |
 
 | Vendor | Total | Credit |
 |----|----|----|
-| Anthropic | \$14 | none: buy \$15 |
-| Google | \$9.29 | ~\$10 |
-| Mistral | \$8.65 | ~\$10 |
+| Anthropic | \$12 | none: buy \$15 |
+| Google | \$7.07 | ~\$10 |
+| Mistral | \$7.16 | ~\$10 |
 
-If Mistral's Batch API turns out not to cover Large 4 at 50%, its pilot + main run at Standard rates costs \$3.58; drop it to a main run on half the personas, or drop DeepSeek, to stay under \$10. If Gemini 3.8 Flash thinks more than the assumed 300 tokens per request, run its main run on wave 1 first and check spend before wave 2.
+The runner enforces a hard spending cap per vendor (config/models.yaml), so a model that turns out more expensive than modeled stops before it overspends. Run wave 1 first on any model you're unsure about and check the logged spend before wave 2.
 
 ## Common method
 
-- Workload (estimated, not yet measured): main run = 1,194 personas (721 wave 1 + 473 wave 2, the original study's n) x 4 vignettes = 4,776 requests. Each persona is a 4-turn conversation; per request a shared cacheable prefix of 650 tokens (wave 1) or 1,850 tokens (wave 2, includes the course-material primer), plus 610 tokens of persona, vignettes and earlier answers on average, and 40 visible output tokens; plus 3% retries.
+- Workload (**measured** in the 2026-12-01 smoke test, full 4-turn conversations): main run = 1,137 personas (664 wave 1 = every consenting student + 473 wave 2, the paper's n) x 4 survey pages = 4,548 requests. Each persona is a 4-turn conversation; each page shows a vignette and six questions with all answer options, and earlier pages are resent. On Claude a request averages a 1,084/1,906-token cached prefix (wave 1/wave 2) plus ~1,600 other input tokens and 49 output tokens; Gemini and Mistral count the same prompts as ~1,700-2,200 input tokens in total and 44-54 output tokens. Plus 3% retries.
 - **Cost per request** = shared prefix tokens x (hit x cached price + miss x input price, or the cache-write price where one is charged) + other input tokens x input price + (output + thinking tokens) x output price.
-- **Cache hit:** assumed 90% for Claude and Mistral; 0% for Gemini (prompts are below its 4,096-token minimum).
-- **Thinking:** off where the model allows it; otherwise 300 tokens per request assumed (marked in each vendor doc).
-- Main plan = pilot (120 personas) + 3 prompt-development rounds (360) + main run (1,194) + one robustness run with alternate prompt wording (1,194). Large-N plan = main plan + a 12,000-persona run (1,000 per condition per wave). Every plan is **per model**; RQ3 multiplies it by the number of models.
+- **Cache hit:** assumed 90% for Claude (measured: every request after the first read the prefix from cache) and Mistral (measured: intermittent); 0% for Gemini (prompts are below its 4,096-token minimum).
+- **Thinking:** measured where tested (0 for Haiku 5.5, Sonnet 5.5, Gemini 3.1 Flash-Lite, Gemini 3.8 Flash at `LOW`, Mistral Small 4, GLM 5.3 Flash, DeepSeek V4.1 Flash; ~1,400 for Mistral Large 4 at `low`); 300 tokens per request assumed for untested models that can't turn it off.
+- Main plan = pilot (120 personas) + 3 prompt-development rounds (360) + main run (1,137) + one robustness run with randomized topic order (1,137). Large-N plan = main plan + a 12,000-persona run (1,000 per condition per wave). Every plan is **per model**; RQ3 multiplies it by the number of models.
 
 ## Comparison: all modeled options, cheapest main run first
 
 | Vendor | Model (mode) | Main run | No cache | +1,000 thinking | Main plan total | Large-N plan total |
 |----|----|----|----|----|----|----|
-| Anthropic | Claude Haiku 5.5 (Batch, 1-hour cache) | \$0.28 | \$0.75 | \$1.51 | \$0.67 | \$3.57 |
-| Mistral | Mistral Small 4 (Batch (50%, assumed)) | \$0.36 | \$0.70 | \$1.84 | \$0.88 | \$4.61 |
-| Anthropic | Claude Haiku 5.5 (Standard, 5-min cache) | \$0.52 | \$1.09 | \$2.98 | \$1.25 | \$6.58 |
-| Mistral | Mistral Small 4 (Standard) | \$0.73 | \$1.40 | \$3.68 | \$1.75 | \$9.22 |
-| Mistral | Z.ai GLM 5.3 Flash, hosted by Mistral (Standard) | \$0.78 | \$1.38 | \$3.24 | \$1.89 | \$9.99 |
-| Mistral | Ministral 3 (14B) (Standard) | \$0.85 | \$1.75 | \$1.83 | \$2.05 | \$11 |
-| Google | Gemini 3.1 Flash-Lite (Batch) | \$1.21 | \$1.21 | \$4.90 | \$2.95 | \$16 |
-| Mistral | DeepSeek V4.1 Flash, hosted by Mistral (Standard) | \$1.34 | \$2.80 | \$7.24 | \$3.22 | \$17 |
-| Mistral | Mistral Large 4 (Batch (50%, assumed)) | \$1.63 | \$3.19 | \$6.79 | \$3.92 | \$21 |
-| Google | Gemini 3.1 Flash-Lite (Standard) | \$2.43 | \$2.43 | \$9.81 | \$5.90 | \$32 |
-| Mistral | Mistral Large 4 (Standard) | \$3.25 | \$6.39 | \$14 | \$7.84 | \$41 |
-| Google | Gemini 3.5 Flash-Lite (Batch) | \$3.37 | \$3.37 | \$9.52 | \$8.13 | \$43 |
-| Anthropic | Claude Sonnet 5.5 (Batch, 1-hour cache) | \$5.34 | \$15 | \$30 | \$13 | \$68 |
-| Google | Gemini 3.8 Flash (Batch, until 2026-12-31) | \$6.34 | \$6.34 | \$16 | \$15 | \$81 |
-| Mistral | Z.ai GLM 5.3, hosted by Mistral (Standard) | \$6.54 | \$13 | \$28 | \$16 | \$83 |
-| Google | Gemini 3.5 Flash-Lite (Standard) | \$6.74 | \$6.74 | \$19 | \$16 | \$86 |
-| Anthropic | Claude Sonnet 5.5 (Standard, 5-min cache) | \$9.85 | \$22 | \$59 | \$24 | \$125 |
-| Google | Gemini 3.8 Flash (Standard, until 2026-12-31) | \$13 | \$13 | \$31 | \$31 | \$163 |
-| Google | Gemini 4 Hydrogen (Batch) | \$13 | \$13 | \$31 | \$31 | \$163 |
-| Google | Gemini 3.1 Pro Preview (Batch) | \$19 | \$19 | \$48 | \$45 | \$238 |
-| Google | Gemini 3.8 Flash (Standard, from 2027-01-01) | \$25 | \$25 | \$62 | \$61 | \$325 |
-| Google | Gemini 4 Hydrogen (Standard) | \$25 | \$25 | \$62 | \$61 | \$325 |
-| Google | Gemini 4 Neon (Batch) | \$25 | \$25 | \$62 | \$61 | \$325 |
-| Anthropic | Claude Opus 5.5 (Batch, 1-hour cache) | \$25 | \$45 | \$75 | \$61 | \$320 |
-| Google | Gemini 4 Carbon (Batch) | \$34 | \$34 | \$83 | \$82 | \$434 |
-| Google | Gemini 4 Argon (Batch) | \$34 | \$34 | \$83 | \$82 | \$434 |
-| Anthropic | Claude Fable 5.2 (Batch, 1-hour cache) | \$50 | \$90 | \$149 | \$121 | \$633 |
-| Google | Gemini 4 Carbon (Standard) | \$68 | \$68 | \$166 | \$163 | \$867 |
+| Mistral | Mistral Small 4 (Batch (50%, assumed)) | \$0.51 | \$0.74 | \$1.91 | \$1.23 | \$6.62 |
+| Anthropic | Claude Haiku 5.5 (Batch, 1-hour cache) | \$0.53 | \$1.10 | \$1.70 | \$1.29 | \$6.94 |
+| Anthropic | Claude Haiku 5.5 (Standard, 5-min cache) | \$1.01 | \$1.70 | \$3.35 | \$2.45 | \$13 |
+| Mistral | Mistral Small 4 (Standard) | \$1.02 | \$1.48 | \$3.83 | \$2.46 | \$13 |
+| Mistral | Z.ai GLM 5.3 Flash, hosted by Mistral (Standard) | \$1.05 | \$1.46 | \$3.39 | \$2.54 | \$14 |
+| Mistral | Ministral 3 (14B) (Standard) | \$1.23 | \$1.86 | \$2.17 | \$2.98 | \$16 |
+| Google | Gemini 3.1 Flash-Lite (Batch) | \$1.32 | \$1.32 | \$4.83 | \$3.20 | \$17 |
+| Mistral | DeepSeek V4.1 Flash, hosted by Mistral (Standard) | \$1.95 | \$2.97 | \$7.57 | \$4.73 | \$25 |
+| Google | Gemini 3.1 Flash-Lite (Standard) | \$2.64 | \$2.64 | \$9.66 | \$6.41 | \$35 |
+| Google | Gemini 3.5 Flash-Lite (Batch) | \$3.43 | \$3.43 | \$9.28 | \$8.32 | \$45 |
+| Google | Gemini 3.8 Flash (Batch, until 2026-12-31) | \$3.86 | \$3.86 | \$13 | \$9.38 | \$51 |
+| Google | Gemini 3.5 Flash-Lite (Standard) | \$6.86 | \$6.86 | \$19 | \$17 | \$90 |
+| Google | Gemini 3.8 Flash (Standard, until 2026-12-31) | \$7.72 | \$7.72 | \$25 | \$19 | \$102 |
+| Mistral | Mistral Large 4 (Batch (50%, assumed)) | \$9.18 | \$10 | \$14 | \$22 | \$119 |
+| Mistral | Z.ai GLM 5.3, hosted by Mistral (Standard) | \$9.24 | \$14 | \$30 | \$22 | \$120 |
+| Anthropic | Claude Sonnet 5.5 (Batch, 1-hour cache) | \$10 | \$22 | \$34 | \$25 | \$135 |
+| Google | Gemini 4 Hydrogen (Batch) | \$13 | \$13 | \$31 | \$32 | \$170 |
+| Google | Gemini 3.8 Flash (Standard, from 2027-01-01) | \$15 | \$15 | \$51 | \$38 | \$204 |
+| Mistral | Mistral Large 4 (Standard) | \$18 | \$21 | \$28 | \$45 | \$239 |
+| Google | Gemini 3.1 Pro Preview (Batch) | \$19 | \$19 | \$47 | \$46 | \$248 |
+| Anthropic | Claude Sonnet 5.5 (Standard, 5-min cache) | \$20 | \$34 | \$66 | \$48 | \$256 |
+| Google | Gemini 4 Hydrogen (Standard) | \$26 | \$26 | \$61 | \$63 | \$340 |
+| Google | Gemini 4 Neon (Batch) | \$26 | \$26 | \$61 | \$63 | \$340 |
+| Google | Gemini 4 Carbon (Batch) | \$35 | \$35 | \$81 | \$84 | \$454 |
+| Google | Gemini 4 Argon (Batch) | \$35 | \$35 | \$81 | \$84 | \$454 |
+| Anthropic | Claude Opus 5.5 (Batch, 1-hour cache) | \$35 | \$58 | \$82 | \$84 | \$452 |
+| Anthropic | Claude Fable 5.2 (Batch, 1-hour cache) | \$69 | \$116 | \$162 | \$167 | \$895 |
+| Google | Gemini 4 Carbon (Standard) | \$69 | \$69 | \$163 | \$168 | \$908 |
 
 ## Recommended multi-model panel for RQ3
 
-Two models per vendor plus the two hosted open-weight-family models, so the paper can compare across vendors and model sizes. Each row is one model's full plan.
+Two models each from Anthropic and Google, Mistral Small 4, and the two hosted open-weight-family models (GLM, DeepSeek), so the paper can compare across vendors and model sizes. Mistral Large 4 is left out because of its reasoning cost. Each row is one model's *full* plan; the credit-constrained version is in [What fits in your credits](#what-fits-in-your-credits).
 
 | Model (mode) | Vendor | Main plan | Large-N plan |
 |----|----|----|----|
-| Claude Haiku 5.5 (Batch, 1-hour cache) | Anthropic | \$0.67 | \$3.57 |
-| Claude Sonnet 5.5 (Batch, 1-hour cache) | Anthropic | \$13 | \$68 |
-| Gemini 3.8 Flash (Batch, until 2026-12-31) | Google | \$15 | \$81 |
-| Gemini 3.1 Flash-Lite (Batch) | Google | \$2.95 | \$16 |
-| Mistral Small 4 (Standard) | Mistral | \$1.75 | \$9.22 |
-| Mistral Large 4 (Standard) | Mistral | \$7.84 | \$41 |
-| Z.ai GLM 5.3 Flash, hosted by Mistral (Standard) | Mistral | \$1.89 | \$9.99 |
-| DeepSeek V4.1 Flash, hosted by Mistral (Standard) | Mistral | \$3.22 | \$17 |
+| Claude Haiku 5.5 (Batch, 1-hour cache) | Anthropic | \$1.29 | \$6.94 |
+| Claude Sonnet 5.5 (Batch, 1-hour cache) | Anthropic | \$25 | \$135 |
+| Gemini 3.8 Flash (Batch, until 2026-12-31) | Google | \$9.38 | \$51 |
+| Gemini 3.1 Flash-Lite (Batch) | Google | \$3.20 | \$17 |
+| Mistral Small 4 (Standard) | Mistral | \$2.46 | \$13 |
+| Z.ai GLM 5.3 Flash, hosted by Mistral (Standard) | Mistral | \$2.54 | \$14 |
+| DeepSeek V4.1 Flash, hosted by Mistral (Standard) | Mistral | \$4.73 | \$25 |
 
 | Vendor | Panel main plan | Panel large-N plan |
 |----|----|----|
-| Anthropic | \$14 | \$72 |
-| Google | \$18 | \$97 |
-| Mistral | \$15 | \$77 |
+| Anthropic | \$26 | \$142 |
+| Google | \$13 | \$68 |
+| Mistral | \$9.73 | \$52 |
 
-**Whole panel:** \$47 for the main plan, \$246 with the large-N run.
+**Whole panel:** \$49 for the main plan, \$262 with the large-N run.
 
 ## Caveats
 
-- **Token counts are estimates from the prompt design, not measurements.** The pilot (120 personas) reports exact usage per vendor; re-run this script with measured values before the main run. Tokenizers differ by 10-30% across vendors.
-- **Thinking is the largest unknown.** Where a model can't turn thinking off (or it's unverified), the Expected column assumes 300 thinking tokens per request; the +1,000 column is the bound for a model that reasons at length before answering.
+- **Token counts come from a 2-persona smoke test,** not a full pilot. The pilot (120 personas) gives better averages; re-run this script with them before the main run. Any prompt change also changes these counts.
+- **Thinking dominates cost where it can't be turned off.** Measured values are used where tested; untested models that always think are assumed at 300 tokens per request, and the +1,000 column is the bound for one that reasons at length.
 - **Caching is assumed** (90% of prefix tokens) for Claude and Mistral; the no-cache column is the bound. Gemini's implicit caching needs 4,096+ input tokens on Gemini 3/4 models, which our prompts don't reach, so Gemini is modeled without caching.
 - **Prices change.** Re-check the vendor's page before the main run; dates of announced changes are in each vendor doc.

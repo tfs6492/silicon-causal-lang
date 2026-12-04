@@ -14,13 +14,14 @@ Part of the API pricing set for the silicon-sampling study (see [API_pricing.md]
 | Ministral 3 (14B) | Standard | \$0.20 | \$0.02 | none | \$0.20 |
 | DeepSeek V4.1 Flash, hosted by Mistral | Standard | \$0.30 | \$0.007 | none | \$1.20 |
 | Mistral Large 4 | Batch (50%, assumed) | \$0.35 | \$0.035 | none | \$1.05 |
-| Mistral Large 4 | Standard | \$0.70 | \$0.07 | none | \$2.10 |
 | Z.ai GLM 5.3, hosted by Mistral | Standard | \$1.40 | \$0.14 | none | \$4.40 |
+| Mistral Large 4 | Standard | \$0.70 | \$0.07 | none | \$2.10 |
 
 ## Billing notes that matter for this project
 
 - **Hosted third-party models:** Mistral's price list includes Z.ai GLM 5.3 Flash (\$0.15 / \$0.50), Z.ai GLM 5.3 (\$1.40 / \$4.40) and DeepSeek V4.1 Flash 1017 (\$0.30 / \$1.20). No peak/off-peak metering is shown on the official page.
-- **Mistral Large 4** is listed at \$0.70 / \$2.10 on the official page. Third-party trackers show \$1.36 / \$4.18 or \$2.00 input; the official figure is modeled.
+- **Mistral Large 4** is listed at \$0.70 / \$2.10 on the official page (third-party trackers show \$1.36 / \$4.18). **It always reasons:** it rejects `reasoning_effort: none`, and at `low` it wrote ~1,400 reasoning tokens per survey page in the smoke test, which makes it the most expensive Mistral option here.
+- **Reasoning settings that work** (smoke test): Mistral Small 4 and DeepSeek V4.1 Flash accept `reasoning_effort: none`; GLM 5.3 Flash accepts only `low`/`high`/`max`, and at `low` produced no reasoning tokens.
 - **Batch:** 50% off per the batch docs, but the pricing page doesn't show per-model batch prices and the batch docs don't say whether the hosted GLM/DeepSeek models are eligible. Batch is modeled only for Mistral's own models and marked as assumed.
 - **Caching:** cached tokens bill at 10% of input unless the price list says otherwise (20% for GLM 5.3 Flash, about 2% for DeepSeek V4.1 Flash). Cache blocks are 64 tokens; set the same `prompt_cache_key` on requests that share a prefix. Mistral Small 4 and Ministral have no cached price listed, so 10% is assumed.
 - **Vibe / student plan:** the Vibe Education plan is a chat/coding subscription. Whether it includes Studio API credit is contradictory across sources (one third-party says \$15/month; another says none). Mistral's docs say plan allowances are shared across Studio, the API and Vibe Code. Treat your ~\$10 balance as the budget and check the Admin Panel's billing tab.
@@ -28,52 +29,52 @@ Part of the API pricing set for the silicon-sampling study (see [API_pricing.md]
 
 ## Cost estimates for this project
 
-Workload (estimated, not yet measured): main run = 1,194 personas (721 wave 1 + 473 wave 2, the original study's n) x 4 vignettes = 4,776 requests. Each persona is a 4-turn conversation; per request a shared cacheable prefix of 650 tokens (wave 1) or 1,850 tokens (wave 2, includes the course-material primer), plus 610 tokens of persona, vignettes and earlier answers on average, and 40 visible output tokens; plus 3% retries.
+Workload (**measured** in the 2026-12-01 smoke test, full 4-turn conversations): main run = 1,137 personas (664 wave 1 = every consenting student + 473 wave 2, the paper's n) x 4 survey pages = 4,548 requests. Each persona is a 4-turn conversation; each page shows a vignette and six questions with all answer options, and earlier pages are resent. On Claude a request averages a 1,084/1,906-token cached prefix (wave 1/wave 2) plus ~1,600 other input tokens and 49 output tokens; Gemini and Mistral count the same prompts as ~1,700-2,200 input tokens in total and 44-54 output tokens. Plus 3% retries.
 
-### A. One main run (1,194 personas, 4,776 requests)
+### A. One main run (1,137 personas, 4,548 requests)
 
 | Model (mode) | Thinking assumed | Expected | No cache | +1,000 thinking | Per 1,000 requests |
 |----|----|----|----|----|----|
-| Mistral Small 4 (Batch (50%, assumed)) | off | \$0.36 | \$0.70 | \$1.84 | \$0.076 |
-| Mistral Small 4 (Standard) | off | \$0.73 | \$1.40 | \$3.68 | \$0.15 |
-| Z.ai GLM 5.3 Flash, hosted by Mistral (Standard) | off | \$0.78 | \$1.38 | \$3.24 | \$0.16 |
-| Ministral 3 (14B) (Standard) | off | \$0.85 | \$1.75 | \$1.83 | \$0.18 |
-| DeepSeek V4.1 Flash, hosted by Mistral (Standard) | off | \$1.34 | \$2.80 | \$7.24 | \$0.28 |
-| Mistral Large 4 (Batch (50%, assumed)) | off | \$1.63 | \$3.19 | \$6.79 | \$0.34 |
-| Mistral Large 4 (Standard) | off | \$3.25 | \$6.39 | \$14 | \$0.68 |
-| Z.ai GLM 5.3, hosted by Mistral (Standard) | off | \$6.54 | \$13 | \$28 | \$1.37 |
+| Mistral Small 4 (Batch (50%, assumed)) | off | \$0.51 | \$0.74 | \$1.91 | \$0.11 |
+| Mistral Small 4 (Standard) | off | \$1.02 | \$1.48 | \$3.83 | \$0.22 |
+| Z.ai GLM 5.3 Flash, hosted by Mistral (Standard) | off | \$1.05 | \$1.46 | \$3.39 | \$0.23 |
+| Ministral 3 (14B) (Standard) | off | \$1.23 | \$1.86 | \$2.17 | \$0.27 |
+| DeepSeek V4.1 Flash, hosted by Mistral (Standard) | off | \$1.95 | \$2.97 | \$7.57 | \$0.43 |
+| Mistral Large 4 (Batch (50%, assumed)) | 1400/request | \$9.18 | \$10 | \$14 | \$2.02 |
+| Z.ai GLM 5.3, hosted by Mistral (Standard) | off | \$9.24 | \$14 | \$30 | \$2.03 |
+| Mistral Large 4 (Standard) | 1400/request | \$18 | \$21 | \$28 | \$4.04 |
 
 ### B. By stage of the plan
 
-Main plan = pilot (120 personas) + 3 prompt-development rounds (360) + main run (1,194) + one robustness run with alternate prompt wording (1,194). Large-N plan = main plan + a 12,000-persona run (1,000 per condition per wave). Every plan is **per model**; RQ3 multiplies it by the number of models.
+Main plan = pilot (120 personas) + 3 prompt-development rounds (360) + main run (1,137) + one robustness run with randomized topic order (1,137). Large-N plan = main plan + a 12,000-persona run (1,000 per condition per wave). Every plan is **per model**; RQ3 multiplies it by the number of models.
 
 | Model (mode) | Pilot | Prompt dev | Main run | Robustness | **Main plan total** | Large-N run | Large-N plan total |
 |----|----|----|----|----|----|----|----|
-| Mistral Small 4 (Batch (50%, assumed)) | \$0.037 | \$0.11 | \$0.36 | \$0.36 | **\$0.88** | \$3.74 | \$4.61 |
-| Mistral Small 4 (Standard) | \$0.075 | \$0.22 | \$0.73 | \$0.73 | **\$1.75** | \$7.47 | \$9.22 |
-| Z.ai GLM 5.3 Flash, hosted by Mistral (Standard) | \$0.081 | \$0.24 | \$0.78 | \$0.78 | **\$1.89** | \$8.11 | \$9.99 |
-| Ministral 3 (14B) (Standard) | \$0.088 | \$0.26 | \$0.85 | \$0.85 | **\$2.05** | \$8.78 | \$11 |
-| DeepSeek V4.1 Flash, hosted by Mistral (Standard) | \$0.14 | \$0.41 | \$1.34 | \$1.34 | **\$3.22** | \$14 | \$17 |
-| Mistral Large 4 (Batch (50%, assumed)) | \$0.17 | \$0.50 | \$1.63 | \$1.63 | **\$3.92** | \$17 | \$21 |
-| Mistral Large 4 (Standard) | \$0.33 | \$1.00 | \$3.25 | \$3.25 | **\$7.84** | \$33 | \$41 |
-| Z.ai GLM 5.3, hosted by Mistral (Standard) | \$0.67 | \$2.02 | \$6.54 | \$6.54 | **\$16** | \$67 | \$83 |
+| Mistral Small 4 (Batch (50%, assumed)) | \$0.054 | \$0.16 | \$0.51 | \$0.51 | **\$1.23** | \$5.39 | \$6.62 |
+| Mistral Small 4 (Standard) | \$0.11 | \$0.32 | \$1.02 | \$1.02 | **\$2.46** | \$11 | \$13 |
+| Z.ai GLM 5.3 Flash, hosted by Mistral (Standard) | \$0.11 | \$0.33 | \$1.05 | \$1.05 | **\$2.54** | \$11 | \$14 |
+| Ministral 3 (14B) (Standard) | \$0.13 | \$0.39 | \$1.23 | \$1.23 | **\$2.98** | \$13 | \$16 |
+| DeepSeek V4.1 Flash, hosted by Mistral (Standard) | \$0.21 | \$0.62 | \$1.95 | \$1.95 | **\$4.73** | \$21 | \$25 |
+| Mistral Large 4 (Batch (50%, assumed)) | \$0.97 | \$2.91 | \$9.18 | \$9.18 | **\$22** | \$97 | \$119 |
+| Z.ai GLM 5.3, hosted by Mistral (Standard) | \$0.98 | \$2.94 | \$9.24 | \$9.24 | **\$22** | \$98 | \$120 |
+| Mistral Large 4 (Standard) | \$1.94 | \$5.82 | \$18 | \$18 | **\$45** | \$194 | \$239 |
 
 ### C. Against your ~\$10 Mistral credit
 
 | Model (mode) | Main plan | Share of \$10 | Main runs per \$10 | Large-N plan fits? |
 |----|----|----|----|----|
-| Mistral Small 4 (Batch (50%, assumed)) | \$0.88 | 9% | 27 | yes |
-| Mistral Small 4 (Standard) | \$1.75 | 18% | 13 | yes |
-| Ministral 3 (14B) (Standard) | \$2.05 | 21% | 11 | no (\$11) |
-| Z.ai GLM 5.3 Flash, hosted by Mistral (Standard) | \$1.89 | 19% | 12 | yes |
-| DeepSeek V4.1 Flash, hosted by Mistral (Standard) | \$3.22 | 32% | 7 | no (\$17) |
-| Mistral Large 4 (Batch (50%, assumed)) | \$3.92 | 39% | 6 | no (\$21) |
-| Mistral Large 4 (Standard) | \$7.84 | 78% | 3 | no (\$41) |
-| Z.ai GLM 5.3, hosted by Mistral (Standard) | \$16 | 158% | 1 | no (\$83) |
+| Mistral Small 4 (Batch (50%, assumed)) | \$1.23 | 12% | 19 | yes |
+| Mistral Small 4 (Standard) | \$2.46 | 25% | 9 | no (\$13) |
+| Ministral 3 (14B) (Standard) | \$2.98 | 30% | 8 | no (\$16) |
+| Z.ai GLM 5.3 Flash, hosted by Mistral (Standard) | \$2.54 | 25% | 9 | no (\$14) |
+| DeepSeek V4.1 Flash, hosted by Mistral (Standard) | \$4.73 | 47% | 5 | no (\$25) |
+| Mistral Large 4 (Batch (50%, assumed)) | \$22 | 223% | 1 | no (\$119) |
+| Mistral Large 4 (Standard) | \$45 | 445% | 0 | no (\$239) |
+| Z.ai GLM 5.3, hosted by Mistral (Standard) | \$22 | 224% | 1 | no (\$120) |
 
 ## Caveats
 
-- **Token counts are estimates from the prompt design, not measurements.** The pilot (120 personas) reports exact usage per vendor; re-run this script with measured values before the main run. Tokenizers differ by 10-30% across vendors.
-- **Thinking is the largest unknown.** Where a model can't turn thinking off (or it's unverified), the Expected column assumes 300 thinking tokens per request; the +1,000 column is the bound for a model that reasons at length before answering.
+- **Token counts come from a 2-persona smoke test,** not a full pilot. The pilot (120 personas) gives better averages; re-run this script with them before the main run. Any prompt change also changes these counts.
+- **Thinking dominates cost where it can't be turned off.** Measured values are used where tested; untested models that always think are assumed at 300 tokens per request, and the +1,000 column is the bound for one that reasons at length.
 - **Caching is assumed** (90% of prefix tokens) for Claude and Mistral; the no-cache column is the bound. Gemini's implicit caching needs 4,096+ input tokens on Gemini 3/4 models, which our prompts don't reach, so Gemini is modeled without caching.
 - **Prices change.** Re-check the vendor's page before the main run; dates of announced changes are in each vendor doc.

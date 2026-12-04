@@ -1,0 +1,557 @@
+# Vignettes and survey questions for the silicon-sampling replication of
+# Hill et al. (2024), "Causal Language and Statistics Instruction".
+#
+# SOURCES
+#   Wave 1: survey_qs.pdf (Qualtrics export of the Wave 1 instrument), checked
+#           against Appendix A of the paper. Texts are verbatim, including the
+#           original typos (marked [sic]); only line breaks and PDF hyphenation
+#           were removed.
+#   Wave 2: vignette texts from Appendix A of the paper (pp. 25-28). The Wave 2
+#           questions and answer options are verbatim from the Wave 2 export
+#           (data/source/msu_survey_data_w2.csv: column labels and the answer
+#           values students gave). Note that Wave 2 asks whether the treatment
+#           "increases"/"decreases" the outcome, where Wave 1 asks whether it "made" it happen.
+#
+# CONDITIONS: survey_qs.pdf blocks "Description 3".."Description 8" map to the
+# paper's six conditions as listed under `conditions`.
+#
+# ANSWER-OPTION ORDER: the multiple-choice options appear in a different order
+# in each Description block of survey_qs.pdf, which suggests Qualtrics
+# randomized them. Options are stored in a fixed canonical order here; the
+# prompt builder shuffles them per persona with a seeded RNG.
+
+conditions:
+  - id: higher_lower
+    label: Higher/lower
+    implied_causality: implied
+    survey_block: Description 3
+  - id: increased_decreased
+    label: Increased/decreased
+    implied_causality: implied
+    survey_block: Description 4
+  - id: led_to
+    label: Led to
+    implied_causality: explicitly causal
+    survey_block: Description 5
+  - id: caused
+    label: Caused
+    implied_causality: explicitly causal
+    survey_block: Description 6
+  - id: possible_that
+    label: Possible that
+    implied_causality: explicitly non-causal
+    survey_block: Description 7
+  - id: skeptics_argue
+    label: Skeptics argue
+    implied_causality: explicitly non-causal
+    survey_block: Description 8
+
+# Shared answer scales (wording from survey_qs.pdf)
+scales:
+  confidence:
+    type: slider
+    min: 0
+    max: 100
+    step: 1
+    # Endpoint labels vary in capitalization by topic; per-topic labels below.
+  know:
+    type: likert5
+    options: [Not knowledgeable at all, Slightly knowledgeable, Moderately knowledgeable, Very knowledgeable, Extremely knowledgeable]
+  care:
+    type: likert5
+    options: [None at all, A little, A moderate amount, A lot, A great deal]
+  change_answers:
+    type: binary
+    options: ["Yes", "No"]
+
+# Analysis codes for the multiple-choice answers, by canonical option index
+# (the order the options are listed below, not the shuffled display order).
+#   causal           the answer implies the treatment caused the observed difference
+#   no_effect        same outcome without the treatment
+#   opposite         the treatment worked against the observed difference
+#   confounding      the selection/confounding explanation given in the vignette
+#   association      restates the association without a causal claim (Wave 2 supplements only)
+#   different        "I think there's a different explanation."
+#   not_enough_info  "Not enough information" / "I don't have enough information..."
+explanation_codes:   # per topic; supplements has no confounding option
+  reading: [causal, confounding, different, not_enough_info]
+  yoga: [causal, confounding, different, not_enough_info]
+  study_abroad: [causal, confounding, different, not_enough_info]
+  vaping: [causal, confounding, different, not_enough_info]
+  supplements: [causal, association, different, not_enough_info]
+  meditation: [causal, confounding, different, not_enough_info]
+  science_fiction: [causal, confounding, different, not_enough_info]
+  game_based_learning: [causal, confounding, different, not_enough_info]
+counterfactual_codes:
+  reading: [causal, no_effect, opposite, not_enough_info]
+  yoga: [causal, no_effect, opposite, not_enough_info]
+  study_abroad: [opposite, no_effect, causal, not_enough_info]
+  vaping: [opposite, no_effect, causal, not_enough_info]
+  supplements: [causal, no_effect, opposite, not_enough_info]
+  meditation: [causal, no_effect, opposite, not_enough_info]
+  science_fiction: [causal, no_effect, opposite, not_enough_info]
+  game_based_learning: [causal, no_effect, opposite, not_enough_info]
+
+# Question order within each topic (as in survey_qs.pdf):
+#   confidence -> counterfactual -> explanation -> know -> care -> change_answers
+question_order: [confidence, counterfactual, explanation, know, care, change_answers]
+
+# Demographics asked in the original survey. In the silicon sample these are
+# persona INPUTS, not questions; kept here for reference.
+demographics:
+  start:
+    age: "What is your age in years?"
+    gender:
+      text: "What gender do you identify with?"
+      options: [Male, Female, Non-binary / third gender, Other, Prefer not to say]
+  end:
+    birth_year: "What year were your born?"   # [sic]; used as an attention check
+    prior_stats:
+      text: "Have you taken another statistics class in the past?"
+      options: ["Yes", "No"]
+    english_primary:
+      text: "Is English your primary language?"
+      options: ["Yes", "No"]
+
+waves:
+  # ---------------------------------------------------------------- WAVE 1
+  - wave: 1
+    source: survey_qs.pdf
+    topics:
+      - id: reading
+        order: 1
+        vignettes:
+          higher_lower: >-
+            Researchers found that participating in an afterschool reading program was associated with
+            lower reading scores among elementary school children at the end of the school year.
+          increased_decreased: >-
+            Researchers found that participating in an afterschool reading program was associated with
+            a decrease in reading scores at the end of the school year among elementary school children.
+          led_to: >-
+            Researchers found that participating in an afterschool reading program led to a decrease in
+            reading scores among elementary school children who participated in the program.
+          caused: >-
+            Researchers found that participating in an afterschool reading program caused a decrease in
+            reading scores among elementary school children who participated in the program.
+          possible_that: >-
+            Researchers found that elementary school children who participated in an afterschool reading
+            program had lower reading scores, on average, at the end of the school year compared to
+            elementary school children who did not participate in the afterschool reading program. It's
+            possible that students who participated in the program had lower test scores than the
+            non-participants before beginning the program.
+          skeptics_argue: >-
+            Researchers found that elementary school children who participated in an afterschool reading
+            program had lower reading scores, on average, at the end of the school year compared to
+            elementary school children who did not participate in the afterschool reading program.
+            Skeptics argue that the difference in outcomes could be explained by the fact that children
+            who are worse at reading are more likely to participate in such programs.
+        questions:
+          confidence:
+            text: >-
+              Based on these findings, how confident are you that the reading program made the students'
+              reading performance worse?
+            labels: [not confident at all, very confident]
+          counterfactual:
+            text: >-
+              Think about the students who participated in the afterschool program. What do you think their
+              test scores would have looked like if they had not participated in the program?
+            options:
+              # [sic] "higher then they were"
+              - "If they hadn't participated in the program, their test scores would have been higher then they were when they participated in the program"
+              - "If they hadn't participated in the program, their test scores would have been about the same on average as when they participated in the program"
+              - "If they hadn't participated in the program, their test scores would have been even lower than they were when they participated in the program"
+              - "Not enough information"
+          explanation:
+            text: Which of the following is the best explanation of the findings?
+            options:
+              - The reading program caused a decrease in reading performance.
+              - Students who struggled more with reading were more likely to participate in an afterschool reading program.
+              - I think there's a different explanation.
+              - I don't have enough information to decide on an explanation.
+          know: {text: "How much do you know about reading education?"}
+          care: {text: "How much do you care about reading education?"}
+          change_answers:
+            text: >-
+              Now that you have answered these questions, if you could, would you in retrospect change any
+              of your other answers? [ You will not be given the opportunity to do so, no matter how you
+              answer. ]
+
+      - id: yoga
+        order: 2
+        vignettes:
+          higher_lower: >-
+            Researchers found that, among senior citizens, participating in yoga at least once a week was
+            associated with lower levels of falls resulting in a broken bone.
+          increased_decreased: >-
+            Researchers found that, among senior citizens, participating in yoga at least once a week was
+            associated with a decrease in probability of falling and breaking a bone.
+          led_to: >-
+            Researchers found that, among senior citizens, participating in yoga at least once a week led
+            to a decreased probability of falling and breaking a bone.
+          caused: >-
+            Researchers found that, among senior citizens, participating in yoga at least once a week
+            caused a decrease in falls with broken bones.
+          possible_that: >-
+            Researchers found that senior citizens who participated in yoga at least once a week had lower
+            rates of falls resulting in broken bones, on average, compared to senior citizens who did not
+            participate in yoga once a week. It's possible that senior citizens who participated in yoga
+            were in better physical condition before participating in yoga.
+          skeptics_argue: >-
+            Researchers found that senior citizens who participated in yoga once a week had lower rates of
+            falls resulting in broken bones, on average, compared to senior citizens who did not
+            participate in yoga. Skeptics argue that the difference in outcomes could be explained by the
+            fact that senior citizens who are in better physical condition are more likely to participate
+            in yoga.
+        questions:
+          confidence:
+            text: >-
+              Based on these findings, how confident are you that doing yoga at least once a week made the
+              seniors less likely to fall and break a bone?
+            labels: [not confident at all, very confident]
+          counterfactual:
+            text: >-
+              Think about the seniors in the study who were doing yoga at least once per week. What do you
+              think the probability would have been that they fell and broke a bone if they had not been
+              doing yoga?
+            options:
+              - "If they hadn't been doing yoga, they would have been more likely to fall and break a bone."
+              - "If they hadn't been doing yoga, they would have been just as likely to fall and break a bone."
+              - "If they hadn't been doing yoga, they would have been less likely to fall and break a bone."
+              - "Not enough information"
+          explanation:
+            text: Which of the following is the best explanation of the findings?
+            options:
+              - Senior citizens who do yoga once a week become more physically fit and are thus less likely to fall and break a bone.
+              # [sic] "Seniors citizens"
+              - Seniors citizens who are more physically fit and less likely to fall are also more likely to choose to participate in yoga once a week.
+              - I think there's a different explanation.
+              - I don't have enough information to decide on an explanation.
+          know: {text: "How much do you know about yoga and its potential health benefits?"}
+          care: {text: "How much do you care about yoga and its potential health benefits?"}
+          change_answers:
+            text: >-
+              Now that you have answered these questions, if you could, would you in retrospect change any
+              of your other answers? [ You will not be given the opportunity to do so, no matter how you
+              answer this question. ]
+
+      - id: study_abroad
+        order: 3
+        vignettes:
+          higher_lower: >-
+            Researchers found that participating in a study abroad program while in college was associated
+            with higher rates of on-time graduation.
+          increased_decreased: >-
+            Researchers found that participating in a study abroad program while in college was associated
+            with an increased probability of on-time graduation.
+          led_to: >-
+            Researchers found that participating in a study abroad program while in college led to an
+            increased probability of graduating on time.
+          caused: >-
+            Researchers found that participating in a study abroad program while in college caused an
+            increase in on-time graduation rates.
+          possible_that: >-
+            Researchers found that college students who participated in a study abroad program had higher
+            rates of on-time graduation compared to those who didn't. It is possible that the students who
+            participated in study abroad programs had a higher graduation rate than the non-participants
+            before the beginning of the program.
+          skeptics_argue: >-
+            Researchers found that college students who participated in a study abroad program had higher
+            rates of on-time graduation compared to those who didn't. Skeptics argue that the difference in
+            outcomes could be explained by the fact that students who are on track to graduate on time have
+            more freedom to participate in study abroad programs.
+        questions:
+          confidence:
+            text: >-
+              Based on these findings, how confident are you that participating in a study abroad program
+              made the students more likely to graduate on time?
+            labels: [Not confident at all, Very Confident]
+          counterfactual:
+            text: >-
+              Think about the students who participated in the study abroad program. What do you think the
+              probability would have been that they graduated on time if they had not participated in study
+              abroad?
+            options:
+              - "If they hadn't participated in study abroad, they would have been more likely to graduate on time"
+              - "If they hadn't participated in study abroad, they would have been just as likely to graduate on time."
+              - "If they hadn't participated in study abroad, they would have been less likely to graduate on time"
+              - "Not enough information"
+          explanation:
+            text: Which of the following is the best explanation of the findings?
+            options:
+              - Participating in study abroad programs increased on-time graduation rates.
+              - Students who graduate on time are more likely to participate in study abroad programs.
+              - I think there's a different explanation.
+              - I don't have enough information to decide on an explanation.
+          know: {text: "How much do you know about study abroad or college graduation rates?"}
+          care: {text: "How much do you care about study abroad or college graduation rates?"}
+          change_answers:
+            text: >-
+              Now that you have answered these questions, if you could, would you in retrospect change any
+              of your other answers? [ You will not be given the opportunity to do so, no matter how you
+              answer this question. ]
+
+      - id: vaping
+        order: 4
+        vignettes:
+          higher_lower: >-
+            Researchers found that vaping was associated with higher levels of anxiety among college
+            students.
+          increased_decreased: >-
+            Researchers found that among college students vaping was associated with an increased level of
+            anxiety.
+          led_to: >-
+            Researchers have found that vaping led to an increase in anxiety levels among college students.
+          caused: >-
+            Researchers have found that vaping caused an increase in anxiety levels among college students.
+          possible_that: >-
+            Researchers found that college students who vaped regularly had higher levels of anxiety
+            compared to those who didn't vape. It's possible that students who decided to vape had higher
+            levels of anxiety when they made the decision to start vaping.
+          skeptics_argue: >-
+            Researchers found that college students who vaped regularly had higher levels of anxiety
+            compared to those who didn't vape. Skeptics argue that this difference in outcomes could be
+            explained by the fact that students with higher levels of anxiety are more likely to decide to
+            vape.
+        questions:
+          confidence:
+            text: Based on these findings, how confident are you that vaping made the students more anxious?
+            labels: [not confident at all, very confident]
+          counterfactual:
+            text: >-
+              Think about the students who were vaping regularly. What do you think their anxiety levels
+              would have been like if they had not ever vaped?
+            options:
+              - "If they hadn't vaped, their anxiety levels would have been even higher, on average"
+              - "If they hadn't vaped, their anxiety levels would have been about the same on average"
+              - "If they hadn't vaped, their anxiety levels would have been lower, on average"
+              - "Not enough information"
+          explanation:
+            text: Which of the following is the best explanation of the findings?
+            options:
+              - Students who vape are more likely to become more anxious than those who don't vape.
+              - Students who are more anxious are more likely to decide to start vaping.
+              - I think there's a different explanation.
+              - I don't have enough information to decide on an explanation.
+          know: {text: "How much do you know about vaping and its health implications?"}
+          care: {text: "How much do you care about vaping and its health implications?"}
+          change_answers:
+            text: >-
+              Now that you have answered these questions, if you could, would you in retrospect change any
+              of your other answers? [ You will not be given the opportunity to do so, no matter how you
+              answer this question. ]
+
+  # ---------------------------------------------------------------- WAVE 2
+  # Vignettes: paper Appendix A (verbatim; curly quotes straightened, PDF
+  # hyphenation such as "game -based" and "possi ble" repaired).
+  # Questions: verbatim from the Wave 2 export. Topic order A-D in the export
+  # (supplements, meditation, science fiction, game-based learning).
+  - wave: 2
+    source: paper Appendix A (vignettes); questions drafted
+    topics:
+      - id: supplements
+        order: 1
+        vignettes:
+          higher_lower: >-
+            Researchers found that taking nutritional supplements every day was associated with a higher
+            muscle mass among senior citizens.
+          increased_decreased: >-
+            Researchers found that taking nutritional supplements every day was associated with increased
+            muscle mass among senior citizens.
+          led_to: >-
+            Researchers found that taking nutritional supplements every day led to an increase in muscle
+            mass among senior citizens.
+          caused: >-
+            Researchers found that taking nutritional supplements every day caused an increase in muscle
+            mass among senior citizens.
+          possible_that: >-
+            Researchers found that senior citizens who take nutritional supplements every day had greater
+            muscle mass, on average, compared to those who did not take nutritional supplements. It's
+            possible that senior citizens who decided to take nutritional supplements were also those who
+            more regularly exercised.
+          skeptics_argue: >-
+            Researchers found that senior citizens who take nutritional supplements every day had greater
+            muscle mass, on average, compared to those who did not take nutritional supplements. Skeptics
+            argue that this difference in outcomes could be explained by the fact that senior citizens who
+            exercise more regularly are more likely to decide to take nutritional supplements.
+        questions:
+          source: msu_survey_data_w2.csv (column labels and answer values)
+          # No confounding option: the second option restates the association (coded `association`).
+          confidence:
+            text: "Based on these findings, how confident are you that taking nutritional supplements every day increases muscle mass for senior citizens?"
+            # Slider end labels are not in the export; Wave 1's labels are assumed.
+            labels: [not confident at all, very confident]
+          counterfactual:
+            text: "Think about the senior citizens who take nutritional supplements every day. What do you think their muscle mass would have been if they hadn't been taking the supplements every day?"
+            options:
+              - "If they hadn't been taking the supplements every day, their muscle mass would have been lower than if they had done so."
+              - "If they hadn't been taking the supplements every day, their muscle mass would have been about the same as if they had done so."
+              - "If they hadn't been taking the supplements every day, their muscle mass would have been higher than if they had done so."
+              - "Not enough information"
+          explanation:
+            text: Which of the following is the best explanation of the findings?
+            options:
+              - "Taking nutritional supplements regularly caused an increase in muscle mass."
+              - "Senior citizens who take nutritional supplements every day are more likely to have higher muscle mass."
+              - "I think there's a different explanation."
+              - "I don't have enough information to decide on an explanation."
+          know: {text: "How much do you know about nutritional supplements and their effects on health?"}
+          care: {text: "How much do you care about nutritional supplements and their effects on health?"}
+          change_answers:
+            text: "Now that you have answered these questions, if you could, would you in retrospect change any of your other answers? [ You will not be given the opportunity to do so, no matter how you answer. ]"
+
+      - id: meditation
+        order: 2
+        vignettes:
+          higher_lower: >-
+            Researchers found that meditating at least three times a week was associated with a lower level
+            of anxiety among adults.
+          increased_decreased: >-
+            Researchers found that meditating at least three times a week was associated with decreased
+            levels of anxiety among adults.
+          led_to: >-
+            Researchers found that meditating at least three times a week led to a decrease in anxiety
+            among adults.
+          caused: >-
+            Researchers found that meditating at least three times a week caused a decrease in anxiety
+            among adults.
+          possible_that: >-
+            Researchers found that adults who meditate at least three times a week had lower levels of
+            anxiety, on average, compared to those who did not meditate. It's possible that adults who
+            decided to meditate already had lower levels of anxiety when they chose to start meditating.
+          skeptics_argue: >-
+            Researchers found that adults who meditate at least three times a week had lower levels of
+            anxiety, on average, compared to those who did not meditate. Skeptics argue that this
+            difference in outcomes could be explained by the fact that adults with lower levels of anxiety
+            are more likely to choose to meditate.
+        questions:
+          source: msu_survey_data_w2.csv (column labels and answer values)
+          # [sic] "week ." / "week ," spacing and "caused a decrease in lower level of anxiety" are as in the survey.
+          confidence:
+            text: "Based on these findings, how confident are you that meditating at least three times a week decreases anxiety levels among the adults?"
+            # Slider end labels are not in the export; Wave 1's labels are assumed.
+            labels: [not confident at all, very confident]
+          counterfactual:
+            text: "Think about the adults who meditate at least three times a week . What do you think their anxiety level would have been if they hadn't been meditating at least three times a week?"
+            options:
+              - "If they hadn't been meditating at least three times a week, their anxiety level would have been higher than if they had done so."
+              - "If they hadn't been meditating at least three times a week, their anxiety level would have been about the same as if they had done so."
+              - "If they hadn't been meditating at least three times a week , their anxiety level would have been lower than if they had done so."
+              - "Not enough information"
+          explanation:
+            text: Which of the following is the best explanation of the findings?
+            options:
+              - "Meditating at least three times a week caused a decrease in lower level of anxiety."
+              - "Adults with lower levels of anxiety are more likely to choose to meditate."
+              - "I think there's a different explanation."
+              - "I don't have enough information to decide on an explanation."
+          know: {text: "How much do you know about meditation and its potential effects on mental health?"}
+          care: {text: "How much do you care about meditation and its potential effects on mental health?"}
+          change_answers:
+            text: "Now that you have answered these questions, if you could, would you in retrospect change any of your other answers? [ You will not be given the opportunity to do so, no matter how you answer this question. ]"
+
+      - id: science_fiction
+        order: 3
+        vignettes:
+          higher_lower: >-
+            Researchers found that reading science fiction regularly in middle school was associated with
+            higher rates of majoring in a STEM (science, technology, engineering, and math) field in
+            college.
+          increased_decreased: >-
+            Researchers found that reading science fiction regularly in middle school was associated with
+            increased rates of majoring in a STEM (science, technology, engineering, and math) field in
+            college.
+          led_to: >-
+            Researchers found that reading science fiction regularly in middle school led to an increased
+            chance of majoring in a STEM (science, technology, engineering, and math) field in college.
+          caused: >-
+            Researchers found that reading science fiction regularly in middle school caused an increased
+            chance of majoring in a STEM (science, technology, engineering, and math) field in college.
+          possible_that: >-
+            Researchers found that those who read science fiction regularly in middle school had higher
+            rates of majoring in a STEM (science, technology, engineering, and math) field in college, on
+            average, compared to those who didn't read science fiction. It's possible that those who choose
+            to read science fiction regularly in middle school were also disproportionately those most
+            interested in science classes since kindergarten.
+          skeptics_argue: >-
+            Researchers found that those who read science fiction regularly in middle school had higher
+            rates of majoring in a STEM (science, technology, engineering, and math) field in college, on
+            average, compared to those who didn't read science fiction. Skeptics argue that this difference
+            in outcomes could be explained by the fact that those who were already interested in science
+            and related fields in middle school would also be more likely to then choose to read science
+            fiction.
+        questions:
+          source: msu_survey_data_w2.csv (column labels and answer values)
+          confidence:
+            text: "Based on these findings, how confident are you that reading science fiction regularly in middle school increases the chance of majoring in a STEM (science, technology, engineering, and math) field in college?"
+            # Slider end labels are not in the export; Wave 1's labels are assumed.
+            labels: [not confident at all, very confident]
+          counterfactual:
+            text: "Think about those who read science fiction regularly in middle school. What do you think their college major would have been if they hadn't been reading science fiction regularly in middle school?"
+            options:
+              - "If they hadn't been reading science fiction regularly in middle school, they would have been less likely to major in a STEM field in college."
+              - "If they hadn't been reading science fiction regularly in middle school, they would have been just as likely to major in a STEM field in college."
+              - "If they hadn't been reading science fiction regularly in middle school, they would have been more likely to major in a STEM field in college."
+              - "Not enough information"
+          explanation:
+            text: Which of the following is the best explanation of the findings?
+            options:
+              - "Reading science fiction regularly in middle school caused an increased chance of majoring in a STEM (science, technology, engineering, and math) field in college."
+              - "Those who were already interested in science and related fields in middle school would also be more likely to prefer science fiction."
+              - "I think there's a different explanation."
+              - "I don't have enough information to decide on an explanation."
+          know: {text: "How much do you know about the connections between reading science fiction and majoring in a STEM field?"}
+          care: {text: "How much do you care about the connections between reading science fiction and majoring in a STEM field?"}
+          change_answers:
+            text: "Now that you have answered these questions, if you could, would you in retrospect change any of your other answers? [ You will not be given the opportunity to do so, no matter how you answer this question. ]"
+
+      - id: game_based_learning
+        order: 4
+        vignettes:
+          higher_lower: >-
+            Researchers found that participating in a game-based learning program for math was associated
+            with higher levels of math confidence among elementary school children.
+          increased_decreased: >-
+            Researchers found that participating in a game-based learning program for math was associated
+            with increased levels of math confidence among elementary school children.
+          led_to: >-
+            Researchers found that participating in a game-based learning program for math led to increased
+            math confidence among elementary school children.
+          caused: >-
+            Researchers found that participating in a game-based learning program for math caused an
+            increase in math confidence among elementary school children.
+          possible_that: >-
+            Researchers found that elementary school children who participate in a game-based learning
+            program for math had higher levels of math confidence, on average, compared to those who did
+            not participate in the program. It's possible that those elementary school children assigned
+            to the game-based learning program for math were, on average, more interested in math and
+            confident in their ability from the outset.
+          skeptics_argue: >-
+            Researchers found that elementary school children who take game-based learning for math had
+            higher levels of math confidence, on average, compared to those who do not participate.
+            Skeptics argue that this difference in outcomes could be explained by the fact that elementary
+            school children who already liked math and were confident in their math ability might be more
+            likely to be assigned by teachers to a game-based learning program for math.
+        questions:
+          source: msu_survey_data_w2.csv (column labels and answer values)
+          confidence:
+            text: "Based on these findings, how confident are you that participating in a game-based learning program for math increases math confidence among elementary school children?"
+            # Slider end labels are not in the export; Wave 1's labels are assumed.
+            labels: [not confident at all, very confident]
+          counterfactual:
+            text: "Think about elementary school children who participated in a game-based learning program for math. What do you think their math confidence would have been if they hadn't participated in the program?"
+            options:
+              - "If they hadn't participated in a game-based learning program for math, their math confidence level would have been lower than if they had participated."
+              - "If they hadn't participated in a game-based learning program for math, their math confidence would have been about the same as if they had participated."
+              - "If they hadn't participated in a game-based learning program for math, their math confidence level would have been higher than if they had participated."
+              - "Not enough information"
+          explanation:
+            text: Which of the following is the best explanation of the findings?
+            options:
+              - "Participating in a game-based learning program for math caused an increase in level of math confidence among elementary school children."
+              - "Elementary school children who already have higher levels of math confidence are more likely to choose to participate in a game-based learning program for math."
+              - "I think there's a different explanation."
+              - "I don't have enough information to decide on an explanation."
+          know: {text: "How much do you know about game-based learning programs for math?"}
+          care: {text: "How much do you care about game-based learning programs for math?"}
+          change_answers:
+            text: "Now that you have answered these questions, if you could, would you in retrospect change any of your other answers? [ You will not be given the opportunity to do so, no matter how you answer this question. ]"

@@ -1,0 +1,76 @@
+# Models available to the runner. Model IDs checked against each vendor's
+# models endpoint on 2026-12-01. Prices (USD per 1M tokens, Standard mode)
+# mirror planning-docs/api_pricing_docs/cost_model.R; batch = 50% of these.
+#
+# key            short name used in run IDs, file names and the clean dataset
+# thinking       vendor-specific setting that turns reasoning off or to its minimum
+# max_tokens     output cap (visible answer is ~50 tokens; headroom for thinking)
+# est_output_tokens  output per request assumed by the budget guard (default 100)
+
+budgets_usd:          # hard caps enforced by the runner, per vendor, across all runs
+  anthropic: 15.00
+  gemini: 9.50
+  mistral: 9.50
+
+concurrency:          # parallel requests in sync mode
+  anthropic: 8
+  gemini: 4
+  mistral: 4
+
+models:
+  # ----------------------------------------------------------- Anthropic
+  - key: haiku-5-5
+    vendor: anthropic
+    model_id: claude-haiku-5-5
+    thinking: disabled          # accepted at effort high or below (default medium)
+    max_tokens: 1024
+    price: {input: 0.10, cached: 0.01, cache_write_5m: 0.125, cache_write_1h: 0.20, output: 0.50}
+  - key: sonnet-5-5
+    vendor: anthropic
+    model_id: claude-sonnet-5-5
+    thinking: between_tools     # Sonnet 5.5's way to turn thinking off
+    max_tokens: 1024
+    price: {input: 2.00, cached: 0.10, cache_write_5m: 2.50, cache_write_1h: 4.00, output: 10.00}
+
+  # ----------------------------------------------------------- Google
+  - key: gemini-3-1-flash-lite
+    vendor: gemini
+    model_id: gemini-3.1-flash-lite
+    thinking: MINIMAL
+    max_tokens: 2048
+    price: {input: 0.25, cached: 0.025, output: 1.50}
+  - key: gemini-3-8-flash
+    vendor: gemini
+    model_id: gemini-3.8-flash
+    thinking: LOW               # MINIMAL is not supported on 3.8 Flash
+    max_tokens: 2048
+    price: {input: 0.75, cached: 0.075, output: 3.75}   # doubles on 2027-01-01
+
+  # ----------------------------------------------------------- Mistral
+  # Batch API returned 402 "You do not have access to this service. You can
+  # enable billing via the console." (2026-12-01): run Mistral models in sync mode.
+  - key: mistral-small-4
+    vendor: mistral
+    model_id: mistral-small-2603
+    thinking: none              # reasoning_effort
+    max_tokens: 1024
+    price: {input: 0.15, cached: 0.015, output: 0.60}
+  - key: mistral-large-4
+    vendor: mistral
+    model_id: mistral-large-4
+    thinking: low                # lowest level it accepts (no "none")
+    max_tokens: 4096
+    est_output_tokens: 1500      # measured ~1,400 reasoning tokens per page; used by the budget guard
+    price: {input: 0.70, cached: 0.07, output: 2.10}
+  - key: glm-5-3-flash
+    vendor: mistral
+    model_id: zai-glm-5-3-flash
+    thinking: low                # accepts low|high|max only
+    max_tokens: 4096
+    price: {input: 0.15, cached: 0.03, output: 0.50}
+  - key: deepseek-v4-1-flash
+    vendor: mistral
+    model_id: deepseek-v4-1-flash-1017
+    thinking: none
+    max_tokens: 1024
+    price: {input: 0.30, cached: 0.007, output: 1.20}

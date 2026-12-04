@@ -27,35 +27,35 @@ Part of the API pricing set for the silicon-sampling study (see [API_pricing.md]
 
 ## Cost estimates for this project
 
-Workload (estimated, not yet measured): main run = 1,194 personas (721 wave 1 + 473 wave 2, the original study's n) x 4 vignettes = 4,776 requests. Each persona is a 4-turn conversation; per request a shared cacheable prefix of 650 tokens (wave 1) or 1,850 tokens (wave 2, includes the course-material primer), plus 610 tokens of persona, vignettes and earlier answers on average, and 40 visible output tokens; plus 3% retries.
+Workload (**measured** in the 2026-12-01 smoke test, full 4-turn conversations): main run = 1,137 personas (664 wave 1 = every consenting student + 473 wave 2, the paper's n) x 4 survey pages = 4,548 requests. Each persona is a 4-turn conversation; each page shows a vignette and six questions with all answer options, and earlier pages are resent. On Claude a request averages a 1,084/1,906-token cached prefix (wave 1/wave 2) plus ~1,600 other input tokens and 49 output tokens; Gemini and Mistral count the same prompts as ~1,700-2,200 input tokens in total and 44-54 output tokens. Plus 3% retries.
 
-### A. One main run (1,194 personas, 4,776 requests)
+### A. One main run (1,137 personas, 4,548 requests)
 
 | Model (mode) | Thinking assumed | Expected | No cache | +1,000 thinking | Per 1,000 requests |
 |----|----|----|----|----|----|
-| Claude Haiku 5.5 (Batch, 1-hour cache) | off | \$0.28 | \$0.75 | \$1.51 | \$0.059 |
-| Claude Haiku 5.5 (Standard, 5-min cache) | off | \$0.52 | \$1.09 | \$2.98 | \$0.11 |
-| Claude Sonnet 5.5 (Batch, 1-hour cache) | off | \$5.34 | \$15 | \$30 | \$1.12 |
-| Claude Sonnet 5.5 (Standard, 5-min cache) | off | \$9.85 | \$22 | \$59 | \$2.06 |
-| Claude Opus 5.5 (Batch, 1-hour cache) | 300/request | \$25 | \$45 | \$75 | \$5.33 |
-| Claude Fable 5.2 (Batch, 1-hour cache) | 300/request | \$50 | \$90 | \$149 | \$11 |
+| Claude Haiku 5.5 (Batch, 1-hour cache) | off | \$0.53 | \$1.10 | \$1.70 | \$0.12 |
+| Claude Haiku 5.5 (Standard, 5-min cache) | off | \$1.01 | \$1.70 | \$3.35 | \$0.22 |
+| Claude Sonnet 5.5 (Batch, 1-hour cache) | off | \$10 | \$22 | \$34 | \$2.27 |
+| Claude Sonnet 5.5 (Standard, 5-min cache) | off | \$20 | \$34 | \$66 | \$4.32 |
+| Claude Opus 5.5 (Batch, 1-hour cache) | 300/request | \$35 | \$58 | \$82 | \$7.63 |
+| Claude Fable 5.2 (Batch, 1-hour cache) | 300/request | \$69 | \$116 | \$162 | \$15 |
 
 ### B. By stage of the plan
 
-Main plan = pilot (120 personas) + 3 prompt-development rounds (360) + main run (1,194) + one robustness run with alternate prompt wording (1,194). Large-N plan = main plan + a 12,000-persona run (1,000 per condition per wave). Every plan is **per model**; RQ3 multiplies it by the number of models.
+Main plan = pilot (120 personas) + 3 prompt-development rounds (360) + main run (1,137) + one robustness run with randomized topic order (1,137). Large-N plan = main plan + a 12,000-persona run (1,000 per condition per wave). Every plan is **per model**; RQ3 multiplies it by the number of models.
 
 | Model (mode) | Pilot | Prompt dev | Main run | Robustness | **Main plan total** | Large-N run | Large-N plan total |
 |----|----|----|----|----|----|----|----|
-| Claude Haiku 5.5 (Batch, 1-hour cache) | \$0.029 | \$0.087 | \$0.28 | \$0.28 | **\$0.67** | \$2.90 | \$3.57 |
-| Claude Haiku 5.5 (Standard, 5-min cache) | \$0.053 | \$0.16 | \$0.52 | \$0.52 | **\$1.25** | \$5.33 | \$6.58 |
-| Claude Sonnet 5.5 (Batch, 1-hour cache) | \$0.55 | \$1.66 | \$5.34 | \$5.34 | **\$13** | \$55 | \$68 |
-| Claude Sonnet 5.5 (Standard, 5-min cache) | \$1.01 | \$3.03 | \$9.85 | \$9.85 | **\$24** | \$101 | \$125 |
-| Claude Opus 5.5 (Batch, 1-hour cache) | \$2.59 | \$7.76 | \$25 | \$25 | **\$61** | \$259 | \$320 |
-| Claude Fable 5.2 (Batch, 1-hour cache) | \$5.12 | \$15 | \$50 | \$50 | **\$121** | \$512 | \$633 |
+| Claude Haiku 5.5 (Batch, 1-hour cache) | \$0.057 | \$0.17 | \$0.53 | \$0.53 | **\$1.29** | \$5.65 | \$6.94 |
+| Claude Haiku 5.5 (Standard, 5-min cache) | \$0.11 | \$0.32 | \$1.01 | \$1.01 | **\$2.45** | \$11 | \$13 |
+| Claude Sonnet 5.5 (Batch, 1-hour cache) | \$1.10 | \$3.29 | \$10 | \$10 | **\$25** | \$110 | \$135 |
+| Claude Sonnet 5.5 (Standard, 5-min cache) | \$2.08 | \$6.25 | \$20 | \$20 | **\$48** | \$208 | \$256 |
+| Claude Opus 5.5 (Batch, 1-hour cache) | \$3.68 | \$11 | \$35 | \$35 | **\$84** | \$368 | \$452 |
+| Claude Fable 5.2 (Batch, 1-hour cache) | \$7.29 | \$22 | \$69 | \$69 | **\$167** | \$729 | \$895 |
 
 ## Caveats
 
-- **Token counts are estimates from the prompt design, not measurements.** The pilot (120 personas) reports exact usage per vendor; re-run this script with measured values before the main run. Tokenizers differ by 10-30% across vendors.
-- **Thinking is the largest unknown.** Where a model can't turn thinking off (or it's unverified), the Expected column assumes 300 thinking tokens per request; the +1,000 column is the bound for a model that reasons at length before answering.
+- **Token counts come from a 2-persona smoke test,** not a full pilot. The pilot (120 personas) gives better averages; re-run this script with them before the main run. Any prompt change also changes these counts.
+- **Thinking dominates cost where it can't be turned off.** Measured values are used where tested; untested models that always think are assumed at 300 tokens per request, and the +1,000 column is the bound for one that reasons at length.
 - **Caching is assumed** (90% of prefix tokens) for Claude and Mistral; the no-cache column is the bound. Gemini's implicit caching needs 4,096+ input tokens on Gemini 3/4 models, which our prompts don't reach, so Gemini is modeled without caching.
 - **Prices change.** Re-check the vendor's page before the main run; dates of announced changes are in each vendor doc.

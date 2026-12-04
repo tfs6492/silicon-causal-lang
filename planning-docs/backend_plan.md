@@ -2,7 +2,82 @@
 
 How to build the system that turns the Hill et al. (2024) vignette experiment into API calls, runs them across several LLM vendors, and returns one analysis-ready dataset. Costs for every option are in [api_pricing_docs/API_pricing.md](api_pricing_docs/API_pricing.md); the token counts used there come from the prompt design in this plan.
 
-Status: plan only, nothing built yet. Prices verified 2026-12-01.
+Status (2026-12-04): built through step 8 of the checklist (section 12). Both waves of student data are cleaned and used as personas and as the human comparison group; the real-student pilot ran and **the prompt is frozen**. Main and robustness runs not started. Prices verified 2026-12-01; token counts in the pricing docs are measured from the smoke test.
+
+## 0. What changed while building (read this first)
+
+- **The survey has six questions per topic, not three.** `survey_qs.pdf` shows, after each vignette: the 0-100 confidence slider, a counterfactual question ("Think about... if they had not..."), a "best explanation" multiple choice, know, care, and "would you in retrospect change any of your other answers?". All six are asked, in the survey's order. Know/care are therefore **model outputs** (D1 option 2); the analysis keeps them out of the main model and adds them in a sensitivity model.
+- **Answer options were randomized** in the original (their order differs across survey blocks). The prompt builder shuffles the counterfactual and explanation options per persona with a stored seed; the parser maps the displayed number back to the canonical option.
+- **Wave 2 questions are now verbatim from the Wave 2 export** (replacing the drafts written before it arrived). Unlike Wave 1, Wave 2's confidence question asks whether the treatment "increases"/"decreases" the outcome rather than whether it "made" it happen, and the supplements topic offers no confounding explanation (its non-causal option restates the association; coded `association`). Wave 2 vignette texts come from the paper's Appendix A; the slider end labels are assumed to match Wave 1.
+- **Mistral Large 4 can't turn reasoning off** (it rejects `reasoning_effort: none`) and wrote ~1,400 reasoning tokens per page at `low`. It no longer fits the Mistral credit and is out of the recommended panel.
+- **Mistral's Batch API is not available on your account** without pay-as-you-go billing (HTTP 402). Mistral models run in sync mode; the budget plan already assumed Standard prices for them.
+- **Measured prompts are ~2.5x longer than first estimated** (every page lists all answer options, and history is resent), roughly doubling the cost estimates. The pricing docs now use the measured numbers; the recommended plan still fits the Gemini and Mistral credits.
+- **The Wave 1 student data arrived (2026-12-03).** `data/source/msu_survey_data_w1.csv` is the raw Qualtrics export: 724 responses, 664 consenting. It matches the paper's Table 1, and our analysis of it reproduces the paper's Wave 1 condition effects (Figure 3) to within ~0.5 points. **Wave 2 data arrived the same day** (`data/source/msu_survey_data_w2.csv`): 505 rows, 473 finished, matching the paper's Table 1 and Wave 2 condition effects. It contains **IP addresses for every row** and locations for 473; it is gitignored like Wave 1. It also gives the real Wave 2 question wording (replacing our drafts) and a Wave 2-only covariate: a previous course in causal inference, econometrics or program evaluation (81 of 473).
+- **Personas are the real students in both waves** (D3 resolved): one persona per kept student (664 in Wave 1, 473 in Wave 2), keeping that student's own randomized condition, with persona ID = student ID. Each model is then compared with the students it mirrors, person by person. Wave 2 personas also say whether the student had taken a course in causal inference, econometrics or program evaluation (asked only in Wave 2). Our analysis of both waves of student data reproduces the paper's Figure 3 contrasts to within ~0.5 points.
+- **The raw file contains respondent locations (latitude/longitude) and timestamps.** It, the cleaned student tables, manifests and model outputs (which carry student covariates) are all gitignored: `data/source/`, `data/human/`, `data/manifests/`, `data/clean/`.
+
+### Open questions from the data
+
+1. **Topic labels disagree with the paper's Figure 1 in both waves.** Wave 1: yoga (median 71) and study abroad (50) are swapped. Wave 2: all four topics are rotated (data: meditation 70, game-based learning 62, supplements 60, science fiction 56; paper: game-based 70, science fiction 62, meditation 60, nutrition 56). Condition effects match the paper in both waves, so the figure's topic labels look wrong rather than the data. Each block's follow-up answers mention its own topic, so the data look internally consistent. Ask the authors which is right before writing about topic effects (RQ2).
+2. **664 consenting vs the paper's 661.** The paper dropped 3 cases for an unstated reason. 17 students give an age more than a year off their birth year (flagged in `age_birthyear_mismatch`, not dropped); the paper says none did.
+3. **Every row's Qualtrics status is "Survey Preview"**, which normally marks test responses. Probably an export quirk, given the Table 1 match; worth confirming.
+4. **Data use:** the persona prompts send each student's age, gender, first language and prior statistics course to the API vendors (no names, IDs, locations or answers). Confirm the data agreement allows this before the pilot. Until then, test with `--source marginals` (placeholder personas).
+
+## Production runs: prompt frozen 2026-12-04
+
+**Frozen prompt version `595ec25e66`** (`config/frozen.yaml`). `scripts/run.py` refuses to run if the templates or survey text change, unless given `--allow-unfrozen` (tests only). Changing the prompt from here on means a new pilot and a new freeze.
+
+**Real-student pilot (`pilot_v2`, 120 students x 3 models):** 1,440/1,440 valid pages, no retries, $1.01. No prompt problems. Compared with the same students, all three models:
+- exaggerate explicit causal wording: "Caused" vs "Skeptics argue" is +20 to +29 points in Wave 1 and +11 to +52 in Wave 2, vs +8 / +10 for the students (condition x model, p < 0.0001 both waves). Gemini and DeepSeek respond mainly to "caused"/"led to"; Haiku in Wave 1 treats nearly every wording as causal.
+- answer lower (by 8-22 points on average) and far less variably (SD 9-22 vs 25-27; ~95% multiples of 5).
+- barely depend on the persona: person-to-person SD 2-8 vs 12-16 for students; correlation with the mirrored student 0.12-0.47.
+- prefer the confounding explanation (50-71% vs 25%) and almost never say they would change their answers.
+These are RQ3 findings, not prompt bugs, and were deliberately not tuned away.
+
+**Gemini hang (fixed):** on 2026-12-03 one Gemini request was never answered and the run stalled for 20+ minutes. All adapters now time out after 2 minutes (counted as a failed attempt and retried), and results are saved as they arrive.
+
+**Main and robustness runs** (Gemini and Haiku in batch mode for half price; DeepSeek in sync mode because Mistral batch needs billing enabled):
+
+```bash
+.venv/bin/python scripts/run.py --manifest data/manifests/main.jsonl --run-id main_v1 --models haiku-5-5,gemini-3-8-flash --mode batch
+.venv/bin/python scripts/run.py --manifest data/manifests/main.jsonl --run-id main_v1 --models deepseek-v4-1-flash
+.venv/bin/python scripts/run.py --manifest data/manifests/robustness.jsonl --run-id robust_v1 --models haiku-5-5,gemini-3-8-flash --mode batch
+.venv/bin/python scripts/run.py --manifest data/manifests/robustness.jsonl --run-id robust_v1 --models deepseek-v4-1-flash
+```
+
+Estimated from pilot spend (4,548 pages per model per run): Haiku $0.49, Gemini $3.74, DeepSeek $1.08 per run; main + robustness = about $1.10 Anthropic, $8.28 Gemini (cap $9.50), $2.54 Mistral including everything spent so far. **Finish Gemini before 2027-01-01**, when its price doubles.
+
+## How to run (code built so far)
+
+```bash
+uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python -r requirements.txt
+.venv/bin/python scripts/smoke_test.py                       # ~$0.01: one page per model + 4-turn checks
+.venv/bin/python scripts/show_prompts.py                     # writes planning-docs/example_conversations.md
+.venv/bin/python scripts/clean_student_data.py               # data/source -> data/human (de-identified)
+.venv/bin/python scripts/build_manifest.py --name pilot --n1 60 --n2 60 --seed 101
+.venv/bin/python scripts/build_manifest.py --name main --n1 all --n2 all --seed 202
+.venv/bin/python scripts/build_manifest.py --name robustness --n1 all --n2 all --seed 303 --randomize-topic-order
+.venv/bin/python scripts/run.py --manifest data/manifests/pilot.jsonl --run-id pilot_v1 \
+    --models haiku-5-5,gemini-3-8-flash,deepseek-v4-1-flash [--mode batch] [--limit 3]
+Rscript analysis/00_simulate_data.R                          # fake data with the real columns
+Rscript analysis/01_analysis.R data/human/students_wave1_responses.csv data/clean/pilot_v1_responses.csv
+```
+
+The analysis stacks every file it is given; the students appear as `model = "students"` and are the reference level in the RQ3 comparison. `06_paired_vs_students.csv` compares each model with the student each persona mirrors (Wave 1).
+
+| Piece | File |
+|----|----|
+| Vignettes, questions, answer codes | `config/vignettes.yaml` |
+| Models, thinking settings, prices, budget caps, concurrency | `config/models.yaml` |
+| Prompt templates | `config/prompts/{shared,wave1,wave2,persona}.txt` |
+| Prompt rendering, answer schema and validation, prompt version hash | `src/silicon/prompts.py` |
+| Placeholder personas, randomization, manifests | `src/silicon/personas.py` |
+| Vendor adapters (sync + batch) | `src/silicon/adapters/` |
+| Runner: state DB, resume, retries, budget guard, raw logs | `src/silicon/runner.py` |
+| Parser to the clean long table | `src/silicon/parse.py` |
+| Analysis (descriptives, OLS, multilevel, moderation, RQ3) | `analysis/01_analysis.R` |
+
+Everything under `data/` except the folder layout is gitignored (`source/`, `human/`, `manifests/`, `clean/`, `raw/`, `state/`, `smoke/`), as is `analysis/output/`. All of it can be rebuilt from `data/source/` and the seeds in the commands above.
 
 ------------------------------------------------------------------------
 
@@ -66,7 +141,7 @@ planning-docs/
 
 ## 4. Personas
 
-- **Sampling:** draw whole rows (bootstrap with replacement) from the original data, separately per wave, so age, gender, L1, prior stats and know/care stay jointly correlated as they were. Drawing each covariate independently would create implausible combinations. If the original microdata aren't available, request it from the authors; fallback is the Table 1 marginals, stated as a limitation.
+- **Sampling (as built):** one persona per real student in each wave, no resampling, so every covariate combination is one that occurred. The original plan to bootstrap rows is only needed if a larger N than the original study is wanted (the large-N run).
 - **IDs:** `w1_p0001`... Each persona exists only within one wave, as in the original (no linking across waves).
 - **Persona block** (about 150 tokens), written in second person, for example: *"You are a 19-year-old woman in your first year at a large public university in the western United States. English is your first language. You have not taken a statistics course before. You are enrolled in an introductory statistics course."*
 - **Same personas across models.** Every model receives the identical persona × condition × topic-order manifest, so model differences (RQ3) are paired comparisons, not sampling noise.
@@ -168,21 +243,22 @@ Pilot and prompt development on Gemini can use the free tier. Run Gemini 3.8 Fla
 
 ## 11. Decisions needed from you
 
-- **D1** know/care: persona inputs (README) or model-reported (recommended)?
+- **D1** ~~know/care as persona inputs or model outputs~~ **Decided:** model outputs (the survey asks them after each vignette).
 - **D2** wave 2 simulation: short primer (default) or longer textbook-based primer?
-- **D3** access to the original student microdata for joint persona sampling, or Table 1 marginals only?
-- **D4** model panel and whether any model gets the large-N run.
+- **D3** ~~access to individual-level data~~ **Resolved:** personas are the 664 Wave 1 and 473 Wave 2 students.
+- **D4** model panel: **Claude Haiku 5.5, Gemini 3.8 Flash, DeepSeek V4.1 Flash** (third model chosen by the 2026-12-03 pilot, 120 placeholder personas each). Both DeepSeek and GLM 5.3 Flash answered 480/480 pages with no retries, but GLM reasoned on 39% of pages at its lowest setting, and how often depended on the wording condition (60% under "Caused", 21% under "Skeptics argue"), with higher causal attribution on reasoning pages. DeepSeek never reasoned. GLM was somewhat closer to the students' answer distributions, but its reasoning would mix into the treatment effect.
 - **D5** buy Anthropic credit (\$15 covers Haiku + Sonnet), or drop Claude from the panel.
+- **D6** confirm the data agreement allows sending de-identified student covariates (age, gender, first language, prior statistics) to API vendors.
 
 ## 12. Build order (checklist)
 
-1. [ ] Transcribe Appendix A vignettes and survey questions into `config/vignettes.yaml`; double-check against the PDF.
-2. [ ] `01_build_personas.R`: persona tables per wave + covariate comparison with Table 1.
-3. [ ] `assign.py`: condition and topic-order assignment, balance table, manifest.
-4. [ ] Prompt templates + renderer; print 5 full example conversations and read them.
-5. [ ] Adapters (Anthropic, Gemini, Mistral) with synchronous mode; smoke test.
-6. [ ] Runner: SQLite state, batch mode, retries, budget guard, raw logging.
-7. [ ] Parser/validator → clean dataset; missingness report.
-8. [ ] Pilot; update `cost_model.R` with measured tokens; prompt development; freeze.
+1. [x] Transcribe vignettes and survey questions into `config/vignettes.yaml`: Wave 1 from `survey_qs.pdf`, Wave 2 questions from the Wave 2 export, all checked automatically against every student answer.
+2. [x] Student data cleaner (`scripts/clean_student_data.py`, both waves) and persona builder from the real students of both waves.
+3. [x] Condition, topic-order and option-order assignment; manifests (`scripts/build_manifest.py`); balance table in the R analysis.
+4. [x] Prompt templates + renderer; example conversations in `planning-docs/example_conversations.md`. **Read them before the pilot.**
+5. [x] Adapters (Anthropic, Gemini, Mistral), sync and batch; smoke test passed on all 8 panel models.
+6. [x] Runner: SQLite state, resume, retries, budget guard, raw logging. Tested in sync mode on all three vendors; batch tested on Anthropic and Gemini (Mistral batch blocked by billing).
+7. [x] Parser → clean long table, including unanswered rows.
+8. [x] Pilot on real students (`pilot_v2`); prompt frozen as `595ec25e66` (2026-12-04).
 9. [ ] Main run, robustness run, optional large-N.
-10. [ ] Analysis scripts in R.
+10. [x] Analysis skeleton in R (`analysis/00_simulate_data.R`, `analysis/01_analysis.R`), checked on simulated data.

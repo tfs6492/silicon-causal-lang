@@ -3,3 +3,19 @@
 
 # API keys (never commit)
 .env
+
+# Python
+.venv/
+__pycache__/
+
+# API outputs (raw responses and run state)
+data/raw/
+data/state/
+
+# Original survey data (contains respondent locations and timestamps): never commit
+data/source/
+data/human/
+data/manifests/
+data/clean/
+data/smoke/
+analysis/output/
