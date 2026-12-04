@@ -118,6 +118,31 @@ def build_manifest(name: str, n_per_wave: dict[int, int | None], seed: int,
     return path
 
 
+def derive_topic_shuffled(base_path: Path, name: str, seed: int) -> Path:
+    """Copy a manifest, changing ONLY each persona's topic order (shuffled).
+
+    Personas, conditions and answer-option orders stay identical to the base
+    manifest (option orders are stored per topic, so they move with their
+    topic), so a run on the result differs from the base run only in topic order.
+    """
+    base_meta, rows = read_manifest(base_path)
+    rng = random.Random(seed)
+    out = []
+    for r in rows:
+        order = list(r["topic_order"])
+        rng.shuffle(order)
+        out.append({**r, "topic_order": order})
+    path = config.MANIFESTS / f"{name}.jsonl"
+    meta = {"_meta": {**base_meta, "derived_from": Path(base_path).name, "derivation": "topic order shuffled only",
+                      "topic_order_seed": seed, "randomize_topic_order": True,
+                      "prompt_version": prompts.prompt_version()}}
+    with path.open("w") as f:
+        f.write(json.dumps(meta) + "\n")
+        for r in out:
+            f.write(json.dumps(r) + "\n")
+    return path
+
+
 def read_manifest(path: Path) -> tuple[dict, list[dict]]:
     lines = [json.loads(l) for l in Path(path).read_text().splitlines() if l.strip()]
     return lines[0]["_meta"], lines[1:]

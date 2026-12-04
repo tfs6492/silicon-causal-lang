@@ -53,6 +53,26 @@ llm_versions <- unique(na.omit(d_all$prompt_version[d_all$model != "students"]))
 if (length(llm_versions) > 1)
   warning("More than one prompt_version among the model runs; results mix prompt versions.")
 
+# Run-to-run stability: a model answering the same personas in more than one run
+# (e.g. main_v1 and its replicate main_rep1) is compared page by page, and its
+# runs are kept apart as "<model> [<run>]" so they are never silently pooled.
+runs_per_model <- d_all |> filter(model != "students") |> distinct(model, run_id) |> count(model)
+repeated <- runs_per_model$model[runs_per_model$n > 1]
+retest <- NULL
+if (length(repeated)) {
+  rr <- d_all |> filter(model %in% repeated, status == "done") |>
+    select(model, run_id, wave, persona_id, topic, topic_position, causal_attribution)
+  retest <- rr |> inner_join(rr, by = c("model", "wave", "persona_id", "topic"), suffix = c("_a", "_b"),
+                             relationship = "many-to-many") |>
+    filter(run_id_a < run_id_b) |>
+    mutate(same_position = topic_position_a == topic_position_b) |>
+    group_by(model, run_a = run_id_a, run_b = run_id_b, wave, same_position) |>
+    summarise(n_pages = n(), identical = round(mean(causal_attribution_a == causal_attribution_b), 2),
+              mean_abs_diff = round(mean(abs(causal_attribution_a - causal_attribution_b)), 1),
+              correlation = round(cor(causal_attribution_a, causal_attribution_b), 2), .groups = "drop")
+  d_all <- d_all |> mutate(model = ifelse(model %in% repeated, paste0(model, " [", run_id, "]"), model))
+}
+
 # Students first, so they are the reference level in the RQ3 model.
 model_levels <- c(intersect("students", unique(d_all$model)), setdiff(sort(unique(d_all$model)), "students"))
 d_all <- d_all |>
@@ -62,6 +82,7 @@ d_all <- d_all |>
          wave_label = paste("Wave", wave))
 
 save_csv <- function(x, name) write_csv(x, file.path(OUT, name), na = "")
+if (!is.null(retest)) save_csv(retest, "00_run_to_run_stability.csv")
 save_png <- function(p, name, w = 9, h = 6) ggsave(file.path(OUT, name), p, width = w, height = h, dpi = 150)
 
 # ---------------------------------------------------------------- 1. data checks

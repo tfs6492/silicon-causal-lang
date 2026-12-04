@@ -7,10 +7,10 @@
 # max_tokens     output cap (visible answer is ~50 tokens; headroom for thinking)
 # est_output_tokens  output per request assumed by the budget guard (default 100)
 
-budgets_usd:          # hard caps enforced by the runner, per vendor, across all runs
-  anthropic: 15.00
-  gemini: 9.50
-  mistral: 9.50
+budgets_usd:          # hard caps enforced by the runner, per vendor, across all runs (incl. pilots)
+  anthropic: 14.00    # purchased credit (2026-12-04)
+  gemini: 20.00       # ~$10 monthly allowance + $30 AI Studio credit; main + robustness + replicate ~ $12
+  mistral: 9.50       # plan's included API allowance (~$10/month); batch not available (needs pay-as-you-go)
 
 concurrency:          # parallel requests in sync mode
   anthropic: 8

@@ -9,8 +9,8 @@ covariates to an API).
     .venv/bin/python scripts/build_manifest.py --name pilot --n1 60 --n2 60 --seed 101
     # main run: every kept student (664 + 473)
     .venv/bin/python scripts/build_manifest.py --name main --n1 all --n2 all --seed 202
-    # robustness: same students, topic order randomized
-    .venv/bin/python scripts/build_manifest.py --name robustness --n1 all --n2 all --seed 303 --randomize-topic-order
+    # robustness: the main manifest with ONLY the topic order shuffled
+    .venv/bin/python scripts/build_manifest.py --name robustness --from main --seed 303
 
 Run scripts/clean_student_data.py first.
 """
@@ -33,12 +33,22 @@ def size(x: str) -> int | None:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--name", required=True)
-    ap.add_argument("--n1", required=True, help="Wave 1 personas: a number, 'all', or 0 to skip")
-    ap.add_argument("--n2", required=True, help="Wave 2 personas: a number, 'all', or 0 to skip")
+    ap.add_argument("--n1", help="Wave 1 personas: a number, 'all', or 0 to skip")
+    ap.add_argument("--n2", help="Wave 2 personas: a number, 'all', or 0 to skip")
+    ap.add_argument("--from", dest="base", help="copy this manifest (name) and shuffle only the topic order")
     ap.add_argument("--seed", type=int, required=True)
     ap.add_argument("--randomize-topic-order", action="store_true")
     ap.add_argument("--source", choices=["students", "marginals"], default="students")
     a = ap.parse_args()
+    if a.base:
+        path = personas.derive_topic_shuffled(personas.config.MANIFESTS / f"{a.base}.jsonl", a.name, a.seed)
+        _, rows = personas.read_manifest(path)
+        print(f"wrote {path} (from {a.base}: topic order shuffled, everything else identical)")
+        for wave in sorted({r["wave"] for r in rows}):
+            print(f"  wave {wave}: {sum(r['wave'] == wave for r in rows)} personas")
+        return
+    if a.n1 is None or a.n2 is None:
+        sys.exit("give --n1 and --n2, or --from <manifest>")
     waves = {w: size(n) for w, n in ((1, a.n1), (2, a.n2)) if n != "0"}
     if a.source == "marginals" and None in waves.values():
         sys.exit("'all' needs --source students")

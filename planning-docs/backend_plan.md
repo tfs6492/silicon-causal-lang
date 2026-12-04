@@ -36,16 +36,28 @@ These are RQ3 findings, not prompt bugs, and were deliberately not tuned away.
 
 **Gemini hang (fixed):** on 2026-12-03 one Gemini request was never answered and the run stalled for 20+ minutes. All adapters now time out after 2 minutes (counted as a failed attempt and retried), and results are saved as they arrive.
 
-**Main and robustness runs** (Gemini and Haiku in batch mode for half price; DeepSeek in sync mode because Mistral batch needs billing enabled):
+**Production runs** (decided 2026-12-04). Each model answers every student three times:
+
+| Run | Manifest | What differs from the main run | Purpose |
+|----|----|----|----|
+| `main_v1` | `main.jsonl` | n/a | the paper's estimates |
+| `main_rep1` | `main.jsonl` (identical prompts) | nothing (fresh draw from the model) | run-to-run stability; averaging; tells whether the robustness difference exceeds ordinary noise |
+| `robust_v1` | `robustness.jsonl`, derived from `main.jsonl` with `--from main` | **only** topic order (shuffled for 1,085 of 1,137 students); conditions and answer-option orders identical | topic-order effects (the original authors' proposed fix) |
+
+Haiku and Gemini run in batch mode (half price). DeepSeek runs as normal requests because Mistral's Batch API returns 402 "You do not have access to this service. You can enable billing via the console." Per Mistral's billing docs, plans include a monthly API allowance, and usage beyond it needs prepaid pay-as-you-go credit; batch appears not to be covered by the allowance (re-tested 2026-12-04, inline and file-based).
 
 ```bash
 .venv/bin/python scripts/run.py --manifest data/manifests/main.jsonl --run-id main_v1 --models haiku-5-5,gemini-3-8-flash --mode batch
 .venv/bin/python scripts/run.py --manifest data/manifests/main.jsonl --run-id main_v1 --models deepseek-v4-1-flash
+.venv/bin/python scripts/run.py --manifest data/manifests/main.jsonl --run-id main_rep1 --models haiku-5-5,gemini-3-8-flash --mode batch
+.venv/bin/python scripts/run.py --manifest data/manifests/main.jsonl --run-id main_rep1 --models deepseek-v4-1-flash
 .venv/bin/python scripts/run.py --manifest data/manifests/robustness.jsonl --run-id robust_v1 --models haiku-5-5,gemini-3-8-flash --mode batch
 .venv/bin/python scripts/run.py --manifest data/manifests/robustness.jsonl --run-id robust_v1 --models deepseek-v4-1-flash
 ```
 
-Estimated from pilot spend (4,548 pages per model per run): Haiku $0.49, Gemini $3.74, DeepSeek $1.08 per run; main + robustness = about $1.10 Anthropic, $8.28 Gemini (cap $9.50), $2.54 Mistral including everything spent so far. **Finish Gemini before 2027-01-01**, when its price doubles.
+Estimated from pilot spend (4,548 pages per model per run): Haiku $0.49, Gemini $3.74, DeepSeek $1.08 per run, about $5.30 for all three models; three runs about $16. Vendor totals including everything spent so far: Anthropic ~$1.60 (cap $14), Gemini ~$12 (cap $20; ~$40 of credit), Mistral ~$3.60 (cap $9.50). **Finish Gemini before 2027-01-01**, when its price doubles.
+
+When several runs of the same model are analyzed together, `analysis/01_analysis.R` keeps them apart as `<model> [<run>]` and writes `00_run_to_run_stability.csv` (share of identical answers, mean absolute difference and correlation per page; `same_position = FALSE` rows are the main vs robustness comparison).
 
 ## How to run (code built so far)
 
