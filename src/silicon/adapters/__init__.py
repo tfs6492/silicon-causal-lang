@@ -11,6 +11,9 @@ def get_adapter(vendor: str) -> Adapter:
     if vendor == "mistral":
         from .mistral_adapter import MistralAdapter
         return MistralAdapter()
+    if vendor == "local":
+        from .local_adapter import LocalAdapter
+        return LocalAdapter()
     raise ValueError(f"unknown vendor {vendor!r}")
 
 

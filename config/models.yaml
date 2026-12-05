@@ -11,6 +11,7 @@ budgets_usd:          # hard caps enforced by the runner, per vendor, across all
   anthropic: 14.00    # purchased credit (2026-12-04)
   gemini: 20.00       # ~$10 monthly allowance + $30 AI Studio credit; main + robustness + replicate ~ $12
   mistral: 9.90       # plan's included API allowance (~$10/month); raised from 9.50 for Small 4's three runs (2026-12-04); batch not available (needs pay-as-you-go)
+  local: 1.00         # local model: all prices are 0, so this never binds
 
 batch_max_requests:   # split a turn into successive batches of at most this many requests
   gemini: 500         # Gemini paid tier 1 allows 3M tokens in active batches; a full turn-4 batch (~3.2M) exceeds it
@@ -19,6 +20,7 @@ concurrency:          # parallel requests in sync mode
   anthropic: 8
   gemini: 4
   mistral: 4
+  local: 4            # must not exceed the --parallel value the local model was loaded with
 
 models:
   # ----------------------------------------------------------- Anthropic
@@ -77,3 +79,15 @@ models:
     thinking: none
     max_tokens: 1024
     price: {input: 0.30, cached: 0.007, output: 1.20}
+
+  # ----------------------------------------------------------- Local (LM Studio)
+  # unsloth/Qwen4-35B-A3B-GGUF, UD-Q4_K_M (2 files, 32.8 GB), served by LM Studio at
+  # LOCAL_BASE_URL (default http://localhost:1234/v1). No sampling parameters are sent
+  # (server defaults), like every other model. Sync mode only. Start it with
+  # scripts/local_server.ps1; the model_id must equal the identifier used there.
+  - key: qwen4-35b-a3b
+    vendor: local
+    model_id: qwen4-35b-a3b-q4km
+    thinking: disabled          # sends reasoning_effort="none" (LM Studio ignores enable_thinking)
+    max_tokens: 1024
+    price: {input: 0, cached: 0, output: 0}
