@@ -27,7 +27,12 @@ def parse_run(run_id: str, out: Path | None = None) -> Path:
     db = config.STATE / f"{run_id}.sqlite"
     con = sqlite3.connect(db)
     manifest = con.execute("SELECT value FROM run_meta WHERE key='manifest'").fetchone()[0]
-    _, rows = read_manifest(Path(manifest))
+    # Runs started on Windows store the path with backslashes; accept either
+    # separator, and resolve relative paths against the project root.
+    mpath = Path(manifest.replace("\\", "/"))
+    if not mpath.is_absolute():
+        mpath = config.ROOT / mpath
+    _, rows = read_manifest(mpath)
     personas = {r["persona_id"]: r for r in rows}
 
     v = config.vignettes()

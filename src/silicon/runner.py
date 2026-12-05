@@ -86,7 +86,8 @@ class Run:
             batch_id TEXT, error TEXT, text TEXT, answer TEXT, stop_reason TEXT, model_returned TEXT,
             usage TEXT, cost_usd REAL DEFAULT 0, prompt_version TEXT, mode TEXT, updated REAL)""")
         self.con.execute("""CREATE TABLE IF NOT EXISTS run_meta (key TEXT PRIMARY KEY, value TEXT)""")
-        self.con.execute("INSERT OR REPLACE INTO run_meta VALUES ('manifest', ?)", (str(manifest_path),))
+        self.con.execute("INSERT OR REPLACE INTO run_meta VALUES ('manifest', ?)",
+                         (Path(manifest_path).as_posix(),))  # forward slashes on every OS
         self.ledger = Ledger()
         self.lock = threading.Lock()
 
