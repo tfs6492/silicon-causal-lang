@@ -30,6 +30,8 @@ from .adapters import Request, Result, get_adapter
 
 MAX_ATTEMPTS = 3          # first try + 2 retries for content-level failures
 POLL_SECONDS = 30
+QUOTA_WAIT = 120          # seconds to wait after a quota refusal on batch submission
+QUOTA_RETRIES = 30        # i.e. keep trying for about an hour
 SYNC_CHUNK = 50           # budget is re-checked between chunks in sync mode
 
 
@@ -39,7 +41,10 @@ class BudgetExceeded(RuntimeError):
 
 def _connect(path: Path) -> sqlite3.Connection:
     path.parent.mkdir(parents=True, exist_ok=True)
-    con = sqlite3.connect(path, check_same_thread=False, isolation_level=None)
+    # Several runner processes may share one run database (e.g. one per model) and
+    # all share the spend ledger: wait up to 60 s for a lock instead of failing.
+    con = sqlite3.connect(path, check_same_thread=False, isolation_level=None, timeout=60)
+    con.execute("PRAGMA busy_timeout=60000")
     con.execute("PRAGMA journal_mode=WAL")
     return con
 
@@ -201,7 +206,11 @@ class Run:
                 if not reqs:
                     break
                 if mode == "batch":
-                    self._submit_batch(adapter, model, reqs)
+                    # Large turns go out as successive smaller batches (Gemini caps the
+                    # tokens in active batches; one full turn-4 batch exceeds it).
+                    size = config.models_config().get("batch_max_requests", {}).get(model["vendor"], len(reqs))
+                    for i in range(0, len(reqs), size):
+                        self._submit_batch(adapter, model, reqs[i:i + size])
                 else:
                     self._run_sync(adapter, model, reqs)
             self._report(model_key, turn)
@@ -224,7 +233,17 @@ class Run:
 
     def _submit_batch(self, adapter, model, reqs):
         self._check_budget(model, reqs, batch=True)
-        batch_id = adapter.submit_batch(reqs)
+        for attempt in range(QUOTA_RETRIES + 1):
+            try:
+                batch_id = adapter.submit_batch(reqs)
+                break
+            except Exception as e:  # quota refusals: wait for capacity instead of stopping
+                quota = any(k in str(e) for k in ("429", "RESOURCE_EXHAUSTED", "rate_limit"))
+                if not quota or attempt == QUOTA_RETRIES:
+                    raise
+                print(f"   quota refusal ({str(e)[:80]}...); retrying in {QUOTA_WAIT}s "
+                      f"[{attempt + 1}/{QUOTA_RETRIES}]")
+                time.sleep(QUOTA_WAIT)
         print(f"   submitted batch {batch_id} ({len(reqs)} requests)")
         self.con.executemany("UPDATE calls SET status='submitted', batch_id=?, updated=? WHERE custom_id=?",
                              [(batch_id, time.time(), r.custom_id) for r in reqs])

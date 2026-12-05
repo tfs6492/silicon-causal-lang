@@ -28,6 +28,9 @@ suppressPackageStartupMessages({
   library(ggplot2)
   library(lme4)
 })
+# All mixed models use the bobyqa optimizer: the default flagged a spurious
+# convergence warning (Gemini, Wave 1, know/care model) with identical estimates.
+lmer <- function(...) lme4::lmer(..., control = lmerControl(optimizer = "bobyqa"))
 
 # ---------------------------------------------------------------- settings
 args <- commandArgs(trailingOnly = TRUE)

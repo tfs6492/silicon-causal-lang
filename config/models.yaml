@@ -10,7 +10,10 @@
 budgets_usd:          # hard caps enforced by the runner, per vendor, across all runs (incl. pilots)
   anthropic: 14.00    # purchased credit (2026-12-04)
   gemini: 20.00       # ~$10 monthly allowance + $30 AI Studio credit; main + robustness + replicate ~ $12
-  mistral: 9.50       # plan's included API allowance (~$10/month); batch not available (needs pay-as-you-go)
+  mistral: 9.90       # plan's included API allowance (~$10/month); raised from 9.50 for Small 4's three runs (2026-12-04); batch not available (needs pay-as-you-go)
+
+batch_max_requests:   # split a turn into successive batches of at most this many requests
+  gemini: 500         # Gemini paid tier 1 allows 3M tokens in active batches; a full turn-4 batch (~3.2M) exceeds it
 
 concurrency:          # parallel requests in sync mode
   anthropic: 8
