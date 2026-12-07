@@ -1,0 +1,21 @@
+REFERENCES
+
+An, J., Huang, D., Lin, C., & Tai, M. (2025). Measuring gender and racial biases in large language models: Intersectional evidence from automated resume evaluation. PNAS Nexus, 4(3), Article pgaf089. https://doi.org/10.1093/pnasnexus/pgaf089
+
+Argyle, L. P., Busby, E. C., Fulda, N., Gubler, J. R., Rytting, C., & Wingate, D. (2023). Out of one, many: Using language models to simulate human samples. Political Analysis, 31(3), 337–351. https://doi.org/10.1017/pan.2023.2
+
+Cummins, J. (2026). The threat of analytic flexibility in using large language models to simulate human data. Advances in Methods and Practices in Psychological Science, 9(3). https://doi.org/10.1177/25152459261461505
+
+Gelman, A., & Loken, E. (2013). The garden of forking paths: Why multiple comparisons can be a problem, even when there is no "fishing expedition" or "p-hacking" and the research hypothesis was posited ahead of time [Unpublished manuscript]. Department of Statistics, Columbia University.
+
+Hill, J., Perrett, G., Hancock, S. A., Win, L., & Bergner, Y. (2024). Causal language and statistics instruction: Evidence from a randomized experiment. Statistics Education Research Journal, 23(1), Article 6. https://doi.org/10.52041/serj.v23i1.673
+
+Holland, P. W. (1986). Statistics and causal inference. Journal of the American Statistical Association, 81(396), 945–960. https://doi.org/10.2307/2289064
+
+Park, P. S., Schoenegger, P., & Zhu, C. (2024). Diminished diversity-of-thought in a standard large language model. Behavior Research Methods, 56(6), 5754–5770. https://doi.org/10.3758/s13428-023-02307-x
+
+Pate, N., Proma, A. M., He, H., Druckman, J. N., Molden, D. C., Ghoshal, G., & Hoque, E. (2026). Replicating human motivated reasoning studies with LLMs (arXiv:2601.16130). arXiv. https://doi.org/10.48550/arXiv.2601.16130
+
+Rubin, D. B. (1978). Bayesian inference for causal effects: The role of randomization. The Annals of Statistics, 6(1), 34–58. https://doi.org/10.1214/aos/1176344064
+
+Solstad, T., & Bott, O. (2017). Causality and causal reasoning in natural language. In M. R. Waldmann (Ed.), The Oxford handbook of causal reasoning (pp. 619–644). Oxford University Press.

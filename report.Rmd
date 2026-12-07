@@ -1,0 +1,269 @@
+---
+output:
+  pdf_document:
+    latex_engine: xelatex
+    fig_caption: true
+geometry: margin=1in
+fontsize: 12pt
+mainfont: Times New Roman
+header-includes: |
+  \usepackage{setspace}
+  \onehalfspacing
+  \usepackage{float}
+  \usepackage{booktabs}
+  \usepackage[labelsep=period,font=it,justification=raggedright,singlelinecheck=false]{caption}
+  \usepackage{titlesec}
+  \titleformat{\section}{\centering\normalfont\bfseries}{}{0pt}{\MakeUppercase}
+  \titleformat{\subsection}{\normalfont\bfseries}{}{0pt}{\MakeUppercase}
+  \titlespacing*{\section}{0pt}{1.5em}{0.8em}
+  \usepackage{placeins}
+  \usepackage{etoolbox}
+  \pretocmd{\section}{\FloatBarrier}{}{}
+  \renewcommand{\topfraction}{0.9}
+  \renewcommand{\textfraction}{0.1}
+  \renewcommand{\floatpagefraction}{0.75}
+  \setlength{\parindent}{1.5em}
+  \setlength{\parskip}{0.3em}
+  \usepackage{indentfirst}
+---
+
+```{r setup, include = FALSE}
+# Report for the silicon-sampling replication. Knit from the project root (RStudio's Knit
+# button, or rmarkdown::render("report.Rmd")). Figures are read from analysis/output/figs/
+# and tables are built from the analysis/output/ tables and the cleaned student data, so
+# rerunning analysis/02-06 updates the report.
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE,
+                      fig.pos = "H", out.width = "100%", fig.align = "center")
+suppressPackageStartupMessages({ library(dplyr); library(readr); library(tidyr) })
+FIG <- function(...) file.path("analysis", "output", "figs", ...)
+OUT <- function(...) file.path("analysis", "output", ...)
+
+source(file.path("analysis", "palette.R"))  # model labels, in the same order and wording as the figures
+COND <- c(skeptics_argue = "Skeptics argue", possible_that = "Possible that", higher_lower = "Higher/lower",
+          increased_decreased = "Increased/decreased", led_to = "Led to", caused = "Caused")
+f1 <- function(x) formatC(x, format = "f", digits = 1)
+# A LaTeX table with a caption above it. Tables and figures are fixed in place ([H]) so they
+# never split a paragraph or list item; each sits exactly where its chunk is.
+latex_table <- function(caption, colspec, header, rows, size = "\\small", pos = "H") {
+  cat("\\begin{table}[", pos, "]\n\\caption{", caption, "}\n\\centering\n\\setstretch{1}", size, "\n",
+      "\\begin{tabular}{", colspec, "}\n\\toprule\n", header, " \\\\\n\\midrule\n",
+      paste(rows, collapse = "\n"), "\n\\bottomrule\n\\end{tabular}\n\\end{table}\n", sep = "")
+}
+```
+
+\begin{center}
+\textbf{LLMS “LEARN” MORE FROM CAUSAL INSTRUCTION THAN STUDENTS BUT STRUGGLE WITH INCONSISTENCY:\\
+A SILICON SAMPLING REPLICATION STUDY OF “CAUSAL LANGUAGE AND STATISTICS INSTRUCTION: EVIDENCE FROM A RANDOMIZED EXPERIMENT”}\\[0.5em]
+THOMAS SZYMANSKI\\
+\textit{New York University}\\
+\textit{tfs6492@nyu.edu}
+\end{center}
+
+# 1. Motivation {-}
+
+## 1.1. Exposition & Previous Research {-}
+
+Silicon Sampling is a rapidly developing methodology in social science research that demands continuous revisiting as LLMs continue to grow more advanced. The premise at the core of Silicon Sampling, that language models can be studied as effective proxies for specific human subpopulations in social science research (Argyle et al., 2023), is, however, tenuous. LLMs' biases, such as gender and racial bias (An et al., 2025), cast doubt on their ability to replicate human results in the context of sensitive social topics. LLMs have also been observed to display deterministic drifts that fail to capture the nuances present across human responses (Park et al., 2024) and to depart from expected human behavior due to smaller standard deviations and inaccurate qualitative assessments (Pate et al., 2026). Beyond these biases, the number of decisions necessarily involved in employing LLMs in this setting, and their dramatic weight on results, mean that LLMs may succeed in replicating human data with one set of configurations but not with another (Cummins, 2026). In other words, LLMs as subjects of evaluation are acutely susceptible to the "Garden of Forking Paths" problem (Gelman & Loken, 2013), which has plagued statistical and social science research. Silicon Sampling therefore cannot yet supplant human-based experiments. However, it remains a thought-provoking tool for benchmarking and analyzing the behavior of LLMs when prompted to simulate human reasoning. With this in mind, I put forward a Silicon Sampling replication study of "Causal Language and Statistics Instruction: Evidence from a Randomized Experiment". I posit that a Silicon Sampling approach to this study has merit, as it serves both to analyze LLMs as objects of measurement and to better understand their capacity to act as independent analysts. LLM users must be cognizant of their employed technologies' capacity to differentiate text with respect to levels of causality. It is essential to consider how this capacity may play a role not just in this replication study, but in LLM agentic workflows across fields such as policy, healthcare and management, where sensitivity to causal phrasings may impact agentic failure types.
+
+## 1.2. Research Questions {-}
+
+My research questions, therefore, are:
+
+1. Does the choice of wording when describing study results impact the level of causal attribution for LLMs?
+2. Is the choice of topic of study results associated with level of causal attribution for LLMs?
+3. Is variation in causal effects by experimental condition (word choice) moderated by vignette topic for LLMs?
+4. How much will these results differ from findings on human students, and how does the deviation break down across models?
+
+# 2. Causal Language {-}
+
+These questions rest on the distinction between causal and associational language. The counterfactual framework defines a causal effect as a comparison of potential outcomes for the same unit under different treatments (Rubin, 1978; Holland, 1986). Estimators, however, compare groups, and the words used to report such comparisons often blur the line. "Associated with" paired with causative verbs such as "increase" can still suggest a causal change (Solstad & Bott, 2017; Hill et al., 2024). The original study experimentally investigates the relationship between the language used to describe study results and causal attribution using a sample of students in a statistics course at an American university. The study also provides evidence about the association between statistics instruction and the ability to understand causal attributions.
+
+In the first wave of survey data collection, each respondent evaluated four hypothetical studies in sequence: 1. Afterschool Reading Program, 2. Weekly Yoga for Seniors, 3. College Study Abroad, 4. Teen/Student Vaping. In the second wave, respondents evaluated hypothetical studies in the following domains: 1. Supplements, 2. Meditation, 3. Science Fiction and 4. Game-Based Learning. For each hypothetical study, respondents answered the same set of six questions: 1. on a continuous scale, how confident they were that the treatment caused the outcome, 2. a multiple-choice question asking what best describes what would have happened to the hypothetical study participants had the treatment not occurred, 3. a multiple-choice question asking which causal or non-causal explanation most plausibly explains the hypothetical study's findings, 4. a self-rating of the respondent's knowledge about the topic, 5. a similar self-rating of their concern or interest in the topic, and 6. a check of whether the respondent would in retrospect change any of their earlier answers.
+
+Each study's findings were presented under one of six wordings, which range from explicitly causal ("Caused", "Led to"), through associational ("Increased/decreased", "Higher/lower"), to explicitly non-causal with a confounding caveat ("Possible that", "Skeptics argue"), the last serving as the reference. The topics vary in population and in likely prior opinions, and change between waves so that Wave 1 could not influence Wave 2. The outcome asks how confident the respondent is that the treatment "made" the outcome happen on a 0--100 slider, avoiding the word "cause" to limit demand characteristics. This study keeps all of these elements verbatim and changes only the respondent. Each LLM answers as one of the original students, under that student's randomized wording.
+
+# 3. Data {-}
+
+## 3.1. Dataset {-}
+
+The data I worked with for this project can be divided into the original, human-based findings and the "silicon", LLM-sampled results that I collected. This subsection covers the original dataset. The human data were assembled from a survey administered in two waves to undergraduate students enrolled in an introductory statistics course at an American university. 664 students who completed the survey under Wave 1 consented to study participation, and 504 under Wave 2. These students form the analytical sample. The data files contain one row per response from a study participant. The Wave 1 and Wave 2 files contain the following columns: the ID of a participant, the wave under which the response was collected, the age of the participant, their gender, whether or not English is their primary language, whether the respondent has taken another statistics class and the wording condition. Each student sees one of six between-student wording conditions on all four topics, and the exported data file has 24 blocks of which each student filled four. The outcome, causal attribution, is a continuous score reported by the student. I cleaned the Wave 1 and Wave 2 human data files and separated them into a responses file and a personas file, where the former contains just the raw responses and the latter all the extracted demographic and personal information. Table 1 summarizes the analytical sample, and Figures 1 and 2 show the distribution of causal attribution by wording condition and by vignette topic for the students and each LLM.
+
+```{r table1, results = "asis"}
+rd <- function(f) read_csv(f, show_col_types = FALSE, col_types = cols(.default = col_guess(),
+                           prompt_version = col_character(), model_returned = col_character(), error = col_character()))
+p <- bind_rows(rd("data/human/students_wave1_responses.csv"), rd("data/human/students_wave2_responses.csv")) |>
+  distinct(wave, persona_id, age, gender, english_primary, prior_stats)
+np <- function(x) sprintf("%d (%.1f\\%%)", sum(x), 100 * mean(x))
+col <- function(w) {
+  q <- p[p$wave == w, ]
+  c(nrow(q), sprintf("%.1f (\\textit{SD} = %.1f)", mean(q$age), sd(q$age)), np(q$english_primary), np(q$prior_stats),
+    np(q$gender == "Female"), np(q$gender == "Male"), np(q$gender == "Non-binary / third gender"),
+    np(!q$gender %in% c("Female", "Male", "Non-binary / third gender")))
+}
+lab <- c("Sample size (\\textit{n})", "Average age (years)", "English as first language", "Prior statistics course",
+         "Gender identity: Female", "\\quad Male", "\\quad Non-binary", "\\quad Other or undisclosed")
+latex_table("Sample descriptive statistics for Waves 1 and 2 (analytical sample).", "lcc",
+            "Characteristic & Wave 1 & Wave 2", paste(lab, "&", col(1), "&", col(2), "\\\\"), pos = "H", size = "\\footnotesize")
+```
+
+```{r fig1, fig.cap = "Boxplots of causal attribution by wording condition for the students and each LLM, with the conditions ordered by presumed relative causality of wording (most to least causal, top to bottom).", out.width = "85%"}
+knitr::include_graphics(FIG("results", "R0_boxplot_by_condition.png"))
+```
+
+```{r fig2, fig.cap = "Boxplots of causal attribution by vignette topic for the students and each LLM, by wave.", out.width = "85%"}
+knitr::include_graphics(FIG("results", "R0_boxplot_by_topic.png"))
+```
+
+## 3.2. Model Selection {-}
+
+I employed five LLMs to execute the silicon sampling:
+
+1. Claude Haiku 5.5: the most recent (October 2026) iteration in Anthropic's Haiku-class models, the smallest and fastest of their publicly available LLMs. The model is designed for high-volume, cost-sensitive tasks. It is the first of the Haiku models to feature interactive effort settings and adaptive thinking, with a default effort setting of medium. Haiku 5.5 is a closed-source model and neither its total parameter count nor its number of active parameters is reported.
+2. Gemini 3.8 Flash: the latest (September 2026) and last major release of the Gemini 3 model family from Google. It serves as the flagship for the Flash (low latency, high throughput, cost-efficiency) tier. It is another closed-source model with an undisclosed parameter count. Its default effort setting is medium.
+3. DeepSeek V4.1 Flash 1017: a recent (October 2026) update of the smallest model in DeepSeek's V4 architecture family, designed for fast inference. The model is an open-source Mixture of Experts (MoE) model with 552 billion parameters, of which 16 billion remain active during inference. Its default effort setting is high.
+4. Mistral Small 4: a hybrid, general-purpose model and the most recent (March 2026) Mistral Small release. It is an open-source MoE model with 119 billion parameters of which 6.5 are active during inference. The model defaults to instruct mode and does not produce explicit thinking steps unless reasoning effort is manually set.
+5. Qwen4 35B A3B: a new (December 4) hybrid design model and the first of Alibaba's Tongyi Lab Qwen4 series to be released. It is an open-source MoE model with 35 billion total parameters and 3.8 billion active parameters per token. Its default effort setting is high.
+
+These five models can broadly be divided into two categories based on their size and capabilities. Haiku 5.5, Gemini 3.8 Flash and DeepSeek V4.1 Flash 1017 are all competitors within the same general model class: smaller, cloud-hosted options to which users delegate high-volume and latency-sensitive (sub-)agentic workflows. Mistral Small 4 and Qwen4 35B A3B, by contrast, are smaller models with more limited capabilities (general chat assistance, coding, agentic tasks), but they may be customized and fine-tuned for more specialized tasks. These models were not selected to be directly comparable with one another. The first category's models are close in use cases, but between and within categories the models differ dramatically in architecture, size and raw intelligence. The motivation behind their inclusion was to show how deviations from human-sampled responses would differ across a variety of model architectures and sizes, with an emphasis on the "Flash" model class represented by Haiku 5.5, Gemini 3.8 Flash and DeepSeek V4.1 Flash 1017. This emphasis is warranted by these low-priced options' substantial potential for research deployment, given large-N social science research's budgetary and time constraints. Frontier model pricing (e.g., Claude Opus 5.5, Gemini 4 Carbon) virtually excludes those models from similarly scaled low-budget or student research projects. Locally hosted models are on average slower and demand non-trivial inferential adjustment for hardware and data compression concerns. Nonetheless, Mistral Small 4 and Qwen4 35B A3B meaningfully expand the scope of this study's model comparison beyond the primary class and represent an entry point into future research on the utility of their respective model classes for Silicon Sampling studies based on the original paper.
+
+## 3.3. Silicon Sampling Procedure {-}
+
+All the models were directed to the persona data and prompted to produce a set of answers to the vignettes randomly assigned to the original student participant whose persona the LLM adopts. The models were not accessed through a single routing service. Haiku 5.5 was accessed via Anthropic's Batch API. Gemini 3.8 Flash was accessed through Google AI Studio's Batch API in chunks of 500 requests to manage Google's 3M-token quota. Both DeepSeek V4.1 Flash 1017 and Mistral Small 4 were accessed through Mistral AI's standard API service. Qwen4 35B A3B was installed locally on my desktop (NVIDIA RTX 4090, 24GB VRAM) at an approximately 4-bit (Q4_K_M) quantization level and deployed using LM Studio with partial offloading to the device's CPU. All models' reasoning or thinking settings were set to none (except Gemini 3.8 Flash, whose minimum setting is low). Each model was run three times in total. The first two runs used identical settings, to test how consistent each model would be between them. The third run was a robustness check in which the order of the vignette topics was shuffled for 1,085 of 1,137 students. This quantified each model's sensitivity to superficial modifications in the dataset.
+
+The system prompt passed to each model was built from three components: general instructions, course context and persona context. The course context component drove the by-wave split: it recreates each persona's place in the course by summarizing the content covered up to that point in the semester. The prompt specifies that by Wave 1, which was executed during the second class period, the course only familiarized students with the syllabus and basic vocabulary. It also explicitly specifies that the course has not covered relevant causal inference concepts such as study design or determining the causality of an effect. For Wave 2, completed at the end of the 14th of the course's 15 weeks, the prompt instead states that the course instructed students in sampling bias, observational vs. randomized experiments, confounding, scope of inference and other crucial areas. The prompt for the Wave 2 simulation also communicates to the model that student retention and understanding are variable, and not to assume that instruction or exposure translates into perfect understanding.
+
+# 4. Estimands {-}
+
+Not all the research questions in this replication study have a unique causal estimand. Research question 1 ("Does the choice of wording when describing study results impact the level of causal attribution for LLMs?") asks how many points an answer would shift if the same persona saw any wording other than "Skeptics argue". To translate this into notation, we define "$i$": persona, "$j$": topic, "$m$": model, "$w$": wave; such that $Y_{ij}(z)$ is the continuous causal attribution outcome under wording "$z$", $X_i$ is the set of covariates and the reference condition is "Skeptics argue". We write $Y_{ijmw}(z)$ for the attribution persona "$i$" gives to topic "$j$" when answered by respondent "$m$" (students or an LLM) in wave "$w$" under wording "$z$". The estimand for research question 1 is then $\tau_{mw}(z) = E[Y_{ijmw}(z) - Y_{ijmw}(\text{Skeptics})]$, averaged over personas and topics.
+
+For research question 3 ("Is variation in causal effects by experimental condition (word choice) moderated by vignette topic for LLMs?"), the same contrast is taken within each topic "$j$". For research question 4 ("How much will these results differ from findings on human students, and how does the deviation break down across models?"), since every LLM answers as the same students, the estimand is the difference $\Delta_{mw}(z) = \tau_{mw}(z) - \tau_{\text{students},w}(z)$. These estimands match the original paper and are directly supported by the randomized wording.
+
+# 5. Methods {-}
+
+The main analytical model was a Bayesian multilevel model. This is a linear model that allows us to estimate the outcome, or the level of causal attribution on a continuous scale, given a set of predictors. The predictors were condition, age, gender, English as primary language and prior statistics course experience. The model differs from a standard linear regression in two key ways. First, it allows for the inclusion of random effects. Random effects account for differences between entries within a larger group. It gives a random intercept for each vignette topic as well as for each synthetic persona. These effects allow the baseline level of the causal attribution scale to vary across the different groups in the data. Second, the model is fit through Bayesian estimation. This estimation combines weakly informative priors with the data to produce a posterior distribution for each parameter, approximated by MCMC (10 chains of 1,000 warm-up and 1,000 kept draws, as in the original paper). Each wording effect is reported as a posterior mean with a 95% credible interval. Topic differences (research question 2) are reported as differences in mean attribution, since topic was not randomized. For research question 3, we add a wording-by-topic interaction term. This model is then compared with the model without the interaction using leave-one-out cross-validation, i.e., how well each model predicts an answer it was not fit to. For research question 4, the students' posterior draws are subtracted from each LLM's. All models are fit separately by wave and respondent type.
+
+As a second, simpler method, this study also fit a standard linear regression for comparison with the Bayesian multilevel model. It used the same predictors and outcome, incorporating vignette topic as a fixed effect. The linear regression is fit by least squares: it picks the coefficients that make the squared distance between the observed and predicted attribution as small as possible. Wording enters as a set of indicator variables, with "Skeptics argue" as the omitted category. Each wording coefficient is therefore the difference in average attribution between that wording and "Skeptics argue", holding covariates and topic fixed. Since wording was randomized, the covariates are not needed to remove bias; they only make the estimates more precise. The regression's standard errors treat a persona's four answers as independent, which the multilevel model does not.
+
+# 6. Assumptions {-}
+
+Linear models must satisfy a set of assumptions to identify a causal effect. First, under the standard linear model, or a regression of the outcome on the treatment and covariates, we must have ignorability conditional on the covariates. Ignorability holds by the design of the experiment: the condition never depends on persona traits or on the model's behavior. Second, overlap (also known as common support): units under each wording must exist across the range of covariates. Otherwise, the model extrapolates. Randomization does not guarantee empirical overlap in any single finite study, but by design every unit has a positive probability of each condition.
+
+Third, SUTVA: there is no spillover between units, and any treatment is the same for each unit. While in human-based experiments SUTVA cannot in practice be verified, under the Silicon Sampling approach we can hard-code "no spillover". Cross-persona interference is implausible given separate API calls, as each instantiation occurred independently. A traditional fourth assumption is correct functional form over the range of the data. The randomized design, however, implies that misspecification does not bias the causal estimand (granted, it might affect standard errors and random effects). Functional form assumptions can increase efficiency, but do not determine whether the estimand is identified.
+
+Two further points are specific to LLMs. First, LLMs are inherently stochastic systems that generate text by sampling from probability distributions rather than retrieving fixed, deterministic answers, so each model's potential outcome is best read as its average answer. Second, a persona's four vignettes are answered in one conversation, so an earlier vignette may influence later answers (carryover). This does not bias the average wording effect, but it can affect the topic comparisons, which motivates the shuffled-order run to gauge the size of this effect.
+
+# 7. Diagnostics {-}
+
+The diagnostics cover covariate balance, the fit of both models, MCMC convergence and the stability of the estimates across runs. Because each persona keeps the wording its student was randomly assigned to, covariate balance is the same for every respondent type. All standardized differences relative to "Skeptics argue" are below 0.3 (Table 2), and a joint test that each covariate is unrelated to wording never rejects (p-values between 0.11 and 0.98). Each wording was seen by 104 to 117 personas in Wave 1 and 77 to 80 in Wave 2. Only the non-binary and "other" gender categories are thin (0 to 4 personas per wording), so they were pooled in the models. Every model returned a valid answer for all 4,548 vignettes, so there is no missing data to account for.
+
+```{r table2, results = "asis"}
+d1 <- read_csv(OUT("diagnostics", "D1_balance_by_condition.csv"), show_col_types = FALSE)
+d2 <- read_csv(OUT("diagnostics", "D2_balance_omnibus_tests.csv"), show_col_types = FALSE)
+bal <- d1 |> group_by(wave, covariate) |>
+  summarise(vals = paste(f1(value[match(names(COND), condition)]), collapse = " & "),
+            smd = max(abs(smd_vs_skeptics)), .groups = "drop") |>
+  left_join(d2 |> select(wave, covariate, p_value), by = c("wave", "covariate")) |>
+  mutate(covariate = factor(covariate, levels = unique(d1$covariate))) |> arrange(wave, covariate)
+rows <- with(bal, sprintf("%s & %s & %s & %.2f & %.2f \\\\", ifelse(duplicated(wave), "", paste("Wave", wave)),
+                          covariate, vals, smd, p_value))
+rows <- sub("^(Wave 2 &)", "\\\\midrule\n\\1", rows)
+latex_table(paste("Covariate balance across wording conditions (personas; age in years, all other rows in percent).",
+                  "Max |SMD| is the largest standardized mean difference relative to ``Skeptics argue''; $p$ is from a joint test across the six conditions."),
+            "llrrrrrrrr",
+            "& Covariate & Skeptics & Possible & High./low. & Incr./decr. & Led to & Caused & Max |SMD| & $p$",
+            rows, size = "\\footnotesize\\setlength{\\tabcolsep}{3.5pt}")
+```
+
+The regression diagnostics show that the LLMs answer very differently from the students. Figure 3 shows the distribution of answers: 90 to 100% of LLM answers are multiples of five, compared with 55 to 62% for the students, and no LLM ever answered 0 or 100, which 8 to 10% of students did. The LLMs also concentrate their answers on a handful of values. These clusters produce the parallel stripes in the residuals-versus-fitted plot (Figure 4). The students' residuals are cut off at the edges, because a bounded outcome cannot have large residuals in the direction of the bound. The QQ plot of their residuals (Figure 5) shows this as a heavier lower tail and a lighter upper tail. The LLM residuals are close to normal, apart from steps caused by the clustered answers. Figure 6 shows that the students' residual spread is stable across wordings (a standard deviation of 21 to 24 points), whereas the LLMs' spread ranges from about 5 to 14 points depending on the wording, usually larger for the causal wordings. The persona intercepts tell a similar story: their standard deviation is 12 to 16 points for the students but only 4 to 7 points for every LLM, i.e., the LLMs barely differentiate between the personas they play. Since wording was randomized, none of this biases the wording effects, but it does make the normal, constant-variance model a rough approximation and its intervals only approximate. The linear regression's confidence intervals are also narrower than the multilevel model's credible intervals (for the students in Wave 1, about 6 points wide against 8), because the regression treats a persona's four answers as independent.
+
+```{r fig3, fig.cap = "Distribution of answers (one bar per point on the 0--100 scale) for the students and each LLM, by wave.", out.width = "60%"}
+knitr::include_graphics(FIG("diagnostics", "F6_outcome_histograms.png"))
+```
+
+```{r fig4, fig.cap = "Residuals against fitted values (linear regression), by respondent type and wave.", out.width = "60%"}
+knitr::include_graphics(FIG("diagnostics", "F1_residuals_vs_fitted.png"))
+```
+
+```{r fig5, fig.cap = "Normal QQ plots of the linear regression residuals, by respondent type and wave.", out.width = "60%"}
+knitr::include_graphics(FIG("diagnostics", "F2_qq_residuals.png"))
+```
+
+```{r fig6, fig.cap = "Standard deviation of the linear regression residuals within each wording condition, by respondent type and wave."}
+knitr::include_graphics(FIG("diagnostics", "F4_residual_sd_by_condition.png"))
+```
+
+All Bayesian fits converged: the largest $\hat{R}$ is 1.002, the smallest effective sample size is 1,237 draws, and at most 2 of 10,000 draws per fit were divergent. The trace plots show well-mixed, overlapping chains (Figure 7). The moderation models converged equally well ($\hat{R} \le 1.005$, no divergent draws). The posterior predictive check (Figure 8) compares the observed answers with data simulated from each fitted model. For the students, the model captures the center and spread of the answers but places some probability below 0 and above 100, and it misses the bumps at the ends of the scale. For the LLMs, the model captures the overall location and spread, but not the shape. The observed answers are spiky, clustering on a few round numbers. This is most visible for Haiku 5.5, Mistral Small 4 and Gemini 3.8 Flash, whose answers form several separate peaks that the smooth normal model cannot reproduce. The Bayesian estimates never differ from the maximum likelihood estimates by more than 0.06 points, so the priors do not drive the results. Finally, Figure 9 shows how stable the "Caused" effect is across runs. Rerunning identical prompts moved it by at most 2 points, but shuffling the topic order moved it by up to 12 points (DeepSeek V4.1 Flash, Wave 2) and by 4 to 6 points for Gemini 3.8 Flash and Mistral Small 4 in one wave. The no-carryover assumption therefore does not fully hold for the LLMs. Adding the post-treatment knowledge and concern items changed the "Caused" effect by at most 0.6 points.
+
+```{r fig7, fig.cap = "MCMC trace plots (10 chains, after warm-up) for four key parameters in two representative fits.", out.width = "75%"}
+knitr::include_graphics(FIG("bayesian", "B_trace_plots.png"))
+```
+
+```{r fig8, fig.cap = "Posterior predictive check for the Wave 1 multilevel model of each respondent type: observed answers (coloured line) against 50 data sets simulated from the fitted model (grey lines).", out.width = "88%"}
+knitr::include_graphics(FIG("bayesian", "B_posterior_predictive.png"))
+```
+
+```{r fig9, fig.cap = "Effect of “Caused” relative to “Skeptics argue” (multilevel model, 95\\% interval) in the main run, the identical replicate and the shuffled-topic-order run.", out.width = "88%"}
+knitr::include_graphics(FIG("diagnostics", "F5_estimate_stability.png"))
+```
+
+# 8. Results {-}
+
+*Research question 1 (wording):* Figure 10 and Table 3 show the effect of each wording relative to "Skeptics argue". For the students, the estimates reproduce the original paper: had a student read "Caused" instead of "Skeptics argue", they would on average have reported 8.1 points more confidence in a causal relationship in Wave 1 (95% interval 3.9 to 12.2) and 9.5 points more in Wave 2 (3.9 to 15.3). Every LLM responds in the same direction, but most far more strongly. The "Caused" effect ranges from 15.6 (Haiku 5.5) to 34.9 points (Gemini 3.8 Flash) in Wave 1 and from 11.1 to 47.5 points in Wave 2. For four of the five LLMs, the effects rise with the implied causality of the wording, with "Caused" and "Led to" far ahead of the associational wordings. Haiku 5.5 in Wave 1 is the exception: every wording except "Possible that" raises attribution by the same 15 to 16 points. Between the waves, the "Caused" effect grows by 13 to 16 points for DeepSeek V4.1 Flash, Gemini 3.8 Flash and Mistral Small 4, while the students' effect barely changes. However, the waves also differ in topics and question wording, so this is not a causal effect of instruction. The linear regression gives practically identical estimates (never more than 0.06 points apart), with narrower intervals.
+
+```{r table3, results = "asis"}
+b1 <- read_csv(OUT("bayesian", "B1_condition_effects.csv"), show_col_types = FALSE)
+b5 <- read_csv(OUT("bayesian", "B5_method_comparison.csv"), show_col_types = FALSE)
+eff <- b1 |> left_join(b5 |> select(model, wave, condition, estimate_OLS), by = c("model", "wave", "condition")) |>
+  mutate(est = sprintf("%s (%s)", f1(mean), f1(estimate_OLS)), ci = sprintf("[%s, %s]", f1(lo95), f1(hi95)))
+wide <- function(v) eff |> select(wave, condition, model, all_of(v)) |>
+  pivot_wider(names_from = model, values_from = all_of(v)) |>
+  mutate(condition = factor(condition, levels = names(COND))) |> arrange(wave, condition)
+tab <- wide("est"); tci <- wide("ci")
+# Two lines per wording: estimates on the labelled line, the interval on the line below it
+rows <- sprintf("%s & %s & %s \\\\\n & & %s \\\\[3pt]", ifelse(duplicated(tab$wave), "", paste("Wave", tab$wave)),
+                COND[as.character(tab$condition)], apply(tab[, names(NICE)], 1, paste, collapse = " & "),
+                apply(tci[, names(NICE)], 1, paste, collapse = " & "))
+rows <- sub("^(Wave 2 &)", "\\\\midrule\n\\1", rows)
+latex_table(paste("Effects of wording relative to ``Skeptics argue'': Bayesian posterior mean (linear regression estimate)",
+                  "and, below, the 95\\% credible interval."),
+            "llcccccc", paste("& Wording &", paste(sub(" ", "\\\\\\\\", c("Students", "Claude Haiku 5.5", "Gemini 3.8 Flash",
+                                                                      "DeepSeek V4.1 Flash", "Mistral Small 4", "Qwen4 35B A3B")) |>
+                                                     (\(x) sprintf("\\shortstack{%s}", x))(), collapse = " & ")),
+            rows, size = "\\scriptsize")
+```
+
+```{r fig10, fig.cap = "Effects of wording relative to “Skeptics argue”: Bayesian multilevel model (posterior mean and 95\\% credible interval) and linear regression (estimate and 95\\% confidence interval), by respondent type and wave.", out.width = "85%"}
+knitr::include_graphics(FIG("bayesian", "B_contrasts_with_ols.png"))
+```
+
+*Research question 2 (topic):* Figure 11 shows mean attribution by topic. For the students in Wave 1, topic matters far more than wording: the topic means range from 31 (afterschool reading) to 70 (yoga), a 38-point gap against a largest wording effect of 8 points. Wave 2 shows a much smaller gap of 9 points. The LLMs largely reproduce the students' ordering of the Wave 1 topics: reading is the lowest topic for all five, and the rank correlation with the students is 0.8 to 1 for every model except Haiku 5.5 (0.4). In Wave 2, science fiction is the lowest topic for the students and all five LLMs. The LLMs compress the range, though: in Wave 1, their topic gaps are 11 to 18 points, except Gemini 3.8 Flash (35). For most LLMs the "Caused" effect is therefore as large as or larger than the topic gap (for instance, 34 against 12 points for Qwen4 35B A3B in Wave 1), reversing the original paper's main finding. Since topic was not randomized and the topic order affects LLM answers (Section 7), these differences are descriptive.
+
+```{r fig11, fig.cap = "Mean causal attribution by vignette topic (with 95\\% interval), for the students and each LLM, by wave."}
+knitr::include_graphics(FIG("results", "R1_topic_means.png"))
+```
+
+*Research question 3 (moderation by topic):* Figures 12 and 13 show the wording effects within each topic. For the students, there is no evidence of moderation: the model with a wording-by-topic interaction predicts worse than the model without it in Wave 1 and no better in Wave 2, as in the original paper. For every LLM the interaction model predicts clearly better, and the wording effects vary across topics with a standard deviation of about 3 to 8 points. The largest case is DeepSeek V4.1 Flash in Wave 2, whose "Caused" effect is 20 points for science fiction but 44 to 56 points for the other three topics. Part of this contrast is precision rather than size: a topic-level variation of 3 to 4 points is plausible for the students too, but it can only be detected in the far less noisy LLM answers.
+
+```{r fig12, fig.cap = "Wording effects relative to “Skeptics argue” estimated within each vignette topic (95\\% credible intervals), Wave 1.", out.width = "82%"}
+knitr::include_graphics(FIG("bayesian", "B_effects_by_topic_wave1.png"))
+```
+
+```{r fig13, fig.cap = "Wording effects relative to “Skeptics argue” estimated within each vignette topic (95\\% credible intervals), Wave 2.", out.width = "82%"}
+knitr::include_graphics(FIG("bayesian", "B_effects_by_topic_wave2.png"))
+```
+
+*Research question 4 (deviation from the students):* Figure 14 shows the difference between each LLM's wording effects and the students'. In Wave 1, the "Caused" effect exceeds the students' by 7.6 points for Haiku 5.5, 12.7 for Mistral Small 4, 19.0 for DeepSeek V4.1 Flash, 26.2 for Qwen4 35B A3B and 26.8 for Gemini 3.8 Flash; the posterior probability that the LLM's effect is larger is above 0.99 in each case. In Wave 2, Haiku 5.5 is the only model consistent with the students for every wording (a "Caused" difference of 1.6 points, 95% interval −4.3 to 7.5); the others exceed the students by 22 to 38 points. The deviations are largest for the explicitly causal wordings. For the associational and caveated wordings they are within about 7 points of the students, except for Haiku 5.5 in Wave 1 and Mistral Small 4 in Wave 2. At the level of individual answers, the LLMs answer 4 to 29 points lower than the students they mirror, and their answers correlate only 0.13 to 0.38 with those students' answers.
+
+```{r fig14, fig.cap = "Difference between each LLM's wording effects and the students' (LLM minus students; posterior mean and 95\\% credible interval), by wave.", out.width = "82%"}
+knitr::include_graphics(FIG("results", "R2_deviation_from_students.png"))
+```
+
+# 9. Discussion {-}
+
+Taken together, the results show that the LLMs reproduce the direction of the human wording effect but not its size or source. They react mainly to the word "caused", where students reacted mainly to the topic. Three models also grew more sensitive after the simulated course, far more than the students did. Haiku 5.5 alone ended close to the human results.
+
+This analysis is subject to a wide range of limitations. For one, LLMs can display substantial variability across runs and fail sensitivity checks. This study accounts for this within the limits of my personal budget and credit balances across providers, with two "main" runs and a run that checks the robustness of results by shuffling topic order. Ideally, with unlimited credits, a researcher would run these models many more times under each variation. The number of variations could also be expanded much further: topic shuffling was a single proposition raised by the original article itself.
+
+A similar limitation applies to the settings at which models were run. The reasoning/effort dial on the models was uniformly set to "none" due to budgetary constraints. Setting models to reason more or exert more effort raises the cost of accessing them through an API. While setting some models to higher reasoning levels would be within my credit limits - and the locally installed Qwen4 model could be set to a higher reasoning level at no personal cost - I decided that varying reasoning levels between models would not be methodologically sound. To expand this research project (again, assuming access to a larger pool of credits), I would settle for setting each model to its default reasoning/effort level. Altering the reasoning/effort level beyond that could form a separate line of inquiry into how reasoning levels affect each model's results.
+
+Finally, a fundamental limitation is the uncertainty behind how I simulated the wave split in the human data. This approach hinged almost entirely on prompt engineering. To build confidence in its robustness, it is necessary to employ a number of prompts that differ to varying degrees in substance. This amounts to a sensitivity analysis of the results: a differently phrased prompt could plausibly have changed the results, and it is not immediately clear within what margins. Beyond prompt sensitivity, it is also important to consider the degree to which an LLM can reliably model the fact that a student's learning and retention, even after a full semester of material, are neither perfect nor deterministic. This raises the question of how the LLM in practice models this imperfection, which may be studied by aggregating and examining reasoning traces recovered from additional locally run models.

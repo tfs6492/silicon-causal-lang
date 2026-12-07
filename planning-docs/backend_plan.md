@@ -91,7 +91,7 @@ The analysis stacks every file it is given; the students appear as `model = "stu
 | Parser to the clean long table | `src/silicon/parse.py` |
 | Analysis (descriptives, OLS, multilevel, moderation, RQ3) | `analysis/01_analysis.R` |
 
-Everything under `data/` except the folder layout is gitignored (`source/`, `human/`, `manifests/`, `clean/`, `raw/`, `state/`, `smoke/`), as is `analysis/output/`. All of it can be rebuilt from `data/source/` and the seeds in the commands above.
+Everything under `data/` except the folder layout is gitignored (`source/`, `human/`, `manifests/`, `clean/`, `raw/`, `state/`, `smoke/`), as is `analysis/output/` (tables per analysis folder, figures under `analysis/output/figs/`; see its README). All of it can be rebuilt from `data/source/` and the seeds in the commands above.
 
 ------------------------------------------------------------------------
 

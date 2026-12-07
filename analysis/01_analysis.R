@@ -19,7 +19,9 @@
 # enter the RQ3 comparison as one more level of `model`. Persona IDs
 # equal student IDs, so each model is paired with the students it mirrors.
 #
-# Outputs go to analysis/output/<run ids joined by "+">/.
+# Outputs: tables to analysis/output/<label>/, figures to analysis/output/figs/<label>/.
+# <label> is the OUT_LABEL environment variable if set (e.g. students_vs_llm_main, see
+# analysis/output/README.md), otherwise the run ids joined by "+".
 
 suppressPackageStartupMessages({
   library(dplyr)
@@ -48,8 +50,11 @@ d_all <- bind_rows(lapply(INPUT, read_csv, show_col_types = FALSE,
                           col_types = cols(prompt_version = col_character(), model_returned = col_character(),
                                            error = col_character(), .default = col_guess())))
 run_id <- paste(unique(d_all$run_id), collapse = "+")
-OUT <- file.path("analysis", "output", run_id)
+label <- Sys.getenv("OUT_LABEL", unset = run_id)
+OUT <- file.path("analysis", "output", label)
+FIGS <- file.path("analysis", "output", "figs", label)
 dir.create(OUT, recursive = TRUE, showWarnings = FALSE)
+dir.create(FIGS, recursive = TRUE, showWarnings = FALSE)
 cat(sprintf("Input: %s (%s rows, runs %s)\nOutput: %s\n", paste(INPUT, collapse = ", "),
             format(nrow(d_all), big.mark = ","), run_id, OUT))
 llm_versions <- unique(na.omit(d_all$prompt_version[d_all$model != "students"]))
@@ -86,7 +91,7 @@ d_all <- d_all |>
 
 save_csv <- function(x, name) write_csv(x, file.path(OUT, name), na = "")
 if (!is.null(retest)) save_csv(retest, "00_run_to_run_stability.csv")
-save_png <- function(p, name, w = 9, h = 6) ggsave(file.path(OUT, name), p, width = w, height = h, dpi = 150)
+save_png <- function(p, name, w = 9, h = 6) ggsave(file.path(FIGS, name), p, width = w, height = h, dpi = 150)
 
 # ---------------------------------------------------------------- 1. data checks
 missing_tbl <- d_all |>
