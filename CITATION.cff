@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite it as below, and cite the original study."
+title: "LLMs \"Learn\" More from Causal Instruction than Students but Struggle with Inconsistency: a silicon-sampling replication of Hill et al. (2024)"
+authors:
+  - family-names: Szymanski
+    given-names: Thomas
+version: 1.0.0
+date-released: 2026-12-08
+license: MIT
+references:
+  - type: article
+    title: "Causal language and statistics instruction: Evidence from a randomized experiment"
+    authors:
+      - family-names: Hill
+        given-names: Jennifer
+      - family-names: Perrett
+        given-names: George
+      - family-names: Hancock
+        given-names: Stacey A.
+      - family-names: Win
+        given-names: L.
+      - family-names: Bergner
+        given-names: Yoav
+    journal: "Statistics Education Research Journal"
+    volume: 23
+    issue: 1
+    year: 2024
+    doi: 10.52041/serj.v23i1.673

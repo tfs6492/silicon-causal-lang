@@ -1,6 +1,8 @@
 # Silicon-sampling backend: build plan
 
-How to build the system that turns the Hill et al. (2024) vignette experiment into API calls, runs them across several LLM vendors, and returns one analysis-ready dataset. Costs for every option are in [api_pricing_docs/API_pricing.md](api_pricing_docs/API_pricing.md); the token counts used there come from the prompt design in this plan.
+> This is the design document written before and during the build. It is kept as a record of the decisions; file names and paths in it may predate the final layout described in the main README. The simulated-data script mentioned below (`analysis/00_simulate_data.R`) is not part of the released code.
+
+How to build the system that turns the Hill et al. (2024) vignette experiment into API calls, runs them across several LLM vendors, and returns one analysis-ready dataset. Costs for every option are in [pricing/API_pricing.md](pricing/API_pricing.md); the token counts used there come from the prompt design in this plan.
 
 Status (2026-12-04): built through step 8 of the checklist (section 12). Both waves of student data are cleaned and used as personas and as the human comparison group; the real-student pilot ran and **the prompt is frozen**. Main and robustness runs not started. Prices verified 2026-12-01; token counts in the pricing docs are measured from the smoke test.
 
@@ -66,7 +68,7 @@ When several runs of the same model are analyzed together, `analysis/01_analysis
 ```bash
 uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python -r requirements.txt
 .venv/bin/python scripts/smoke_test.py                       # ~$0.01: one page per model + 4-turn checks
-.venv/bin/python scripts/show_prompts.py                     # writes planning-docs/example_conversations.md
+.venv/bin/python scripts/show_prompts.py                     # writes docs/example_conversations.md
 .venv/bin/python scripts/clean_student_data.py               # data/source -> data/human (de-identified)
 .venv/bin/python scripts/build_manifest.py --name pilot --n1 60 --n2 60 --seed 101
 .venv/bin/python scripts/build_manifest.py --name main --n1 all --n2 all --seed 202
@@ -149,7 +151,7 @@ config/       models.yaml, waves.yaml, vignettes.yaml, prompts/ (versioned templ
 data/         source/ (original covariate data; gitignored if restricted), raw/, clean/
 src/          personas.py, assign.py, prompts.py, adapters/, runner.py, parse.py, budget.py
 scripts/      01_build_personas.R, 02_pilot.py, 03_run.py, 04_parse.py, 05_analysis.R
-planning-docs/
+docs/
 .env          API keys (gitignored)
 ```
 
@@ -269,7 +271,7 @@ Pilot and prompt development on Gemini can use the free tier. Run Gemini 3.8 Fla
 1. [x] Transcribe vignettes and survey questions into `config/vignettes.yaml`: Wave 1 from `survey_qs.pdf`, Wave 2 questions from the Wave 2 export, all checked automatically against every student answer.
 2. [x] Student data cleaner (`scripts/clean_student_data.py`, both waves) and persona builder from the real students of both waves.
 3. [x] Condition, topic-order and option-order assignment; manifests (`scripts/build_manifest.py`); balance table in the R analysis.
-4. [x] Prompt templates + renderer; example conversations in `planning-docs/example_conversations.md`. **Read them before the pilot.**
+4. [x] Prompt templates + renderer; example conversations in `docs/example_conversations.md`. **Read them before the pilot.**
 5. [x] Adapters (Anthropic, Gemini, Mistral), sync and batch; smoke test passed on all 8 panel models.
 6. [x] Runner: SQLite state, resume, retries, budget guard, raw logging. Tested in sync mode on all three vendors; batch tested on Anthropic and Gemini (Mistral batch blocked by billing).
 7. [x] Parser → clean long table, including unanswered rows.

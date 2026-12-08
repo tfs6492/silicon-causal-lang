@@ -28,17 +28,19 @@ header-includes: |
 ---
 
 ```{r setup, include = FALSE}
-# Report for the silicon-sampling replication. Knit from the project root (RStudio's Knit
-# button, or rmarkdown::render("report.Rmd")). Figures are read from analysis/output/figs/
-# and tables are built from the analysis/output/ tables and the cleaned student data, so
-# rerunning analysis/02-06 updates the report.
+# Report for the silicon-sampling replication. Knit with RStudio's Knit button or, from the
+# project root, rmarkdown::render("report/report.Rmd"). Paths below are relative to this
+# file's folder (report/), so ROOT points back to the project root. Figures are read from
+# analysis/output/figs/ and tables are built from the analysis/output/ tables and the cleaned
+# student data, so rerunning analysis/02-06 updates the report.
 knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE,
                       fig.pos = "H", out.width = "100%", fig.align = "center")
 suppressPackageStartupMessages({ library(dplyr); library(readr); library(tidyr) })
-FIG <- function(...) file.path("analysis", "output", "figs", ...)
-OUT <- function(...) file.path("analysis", "output", ...)
+ROOT <- ".."
+FIG <- function(...) file.path(ROOT, "analysis", "output", "figs", ...)
+OUT <- function(...) file.path(ROOT, "analysis", "output", ...)
 
-source(file.path("analysis", "palette.R"))  # model labels, in the same order and wording as the figures
+source(file.path(ROOT, "analysis", "palette.R"))  # model labels, in the same order and wording as the figures
 COND <- c(skeptics_argue = "Skeptics argue", possible_that = "Possible that", higher_lower = "Higher/lower",
           increased_decreased = "Increased/decreased", led_to = "Led to", caused = "Caused")
 f1 <- function(x) formatC(x, format = "f", digits = 1)
@@ -91,7 +93,7 @@ The data I worked with for this project can be divided into the original, human-
 ```{r table1, results = "asis"}
 rd <- function(f) read_csv(f, show_col_types = FALSE, col_types = cols(.default = col_guess(),
                            prompt_version = col_character(), model_returned = col_character(), error = col_character()))
-p <- bind_rows(rd("data/human/students_wave1_responses.csv"), rd("data/human/students_wave2_responses.csv")) |>
+p <- bind_rows(rd(file.path(ROOT, "data/human/students_wave1_responses.csv")), rd(file.path(ROOT, "data/human/students_wave2_responses.csv"))) |>
   distinct(wave, persona_id, age, gender, english_primary, prior_stats)
 np <- function(x) sprintf("%d (%.1f\\%%)", sum(x), 100 * mean(x))
 col <- function(w) {

@@ -1,6 +1,6 @@
 # Models available to the runner. Model IDs checked against each vendor's
 # models endpoint on 2026-12-01. Prices (USD per 1M tokens, Standard mode)
-# mirror planning-docs/api_pricing_docs/cost_model.R; batch = 50% of these.
+# mirror docs/pricing/cost_model.R; batch = 50% of these.
 #
 # key            short name used in run IDs, file names and the clean dataset
 # thinking       vendor-specific setting that turns reasoning off or to its minimum

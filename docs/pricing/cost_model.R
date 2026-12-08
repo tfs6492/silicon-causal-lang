@@ -2,7 +2,7 @@
 # Generates the API pricing docs in this folder from one price table and one
 # workload model, so every vendor's numbers are comparable.
 #
-#   Rscript planning-docs/api_pricing_docs/cost_model.R
+#   Rscript docs/pricing/cost_model.R
 #
 # Edit the PRICES or WORKLOAD sections and re-run; do not hand-edit the .md files.
 # Prices verified online on VERIFIED (sources listed in each vendor doc).

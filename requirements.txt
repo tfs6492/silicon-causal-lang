@@ -1,6 +1,7 @@
-anthropic>=1.0
-google-genai>=1.0
-mistralai>=1.0
-openai>=1.0
-python-dotenv>=1.0
-pyyaml>=6.0
+# Versions used for the production runs (December 2026).
+anthropic==2.15.0
+google-genai==3.6.1
+mistralai==3.10.0
+openai==3.65.0
+python-dotenv==1.2.4
+pyyaml==6.0.4

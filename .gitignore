@@ -1,5 +1,12 @@
+# OS / editor
 .DS_Store
 .Rhistory
+.Rproj.user/
+*.Rproj
+
+# Private material kept locally, never published (course handouts, raw-data backups, drafts)
+_private/
+*.zip
 
 # API keys (never commit)
 .env
@@ -7,15 +14,17 @@
 # Python
 .venv/
 __pycache__/
+*.egg-info/
+build/
 
-# API outputs (raw responses and run state)
-data/raw/
-data/state/
+# Data: the original survey contains respondent locations and timestamps, and everything
+# under data/ is derived from it or from API runs. Only data/README.md is tracked.
+data/*
+!data/README.md
 
-# Original survey data (contains respondent locations and timestamps): never commit
-data/source/
-data/human/
-data/manifests/
-data/clean/
-data/smoke/
+# Analysis outputs and knitting by-products
 analysis/output/
+report/*_files/
+report/*.log
+report/*.tex
+*.log

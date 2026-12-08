@@ -11,8 +11,8 @@
 #   6. RQ3: models stacked, condition x model interaction
 #
 #   Rscript analysis/01_analysis.R [file.csv ...]
-#   e.g. Rscript analysis/01_analysis.R data/human/students_wave1_responses.csv data/clean/pilot_v1_responses.csv
-#   (default: data/clean/simulated_responses.csv; run 00_simulate_data.R first)
+#   e.g. Rscript analysis/01_analysis.R data/human/students_wave1_responses.csv data/clean/main_v1_responses.csv
+#   At least one input file is required.
 #
 # Several files are stacked: the real students (model = "students", from
 # scripts/clean_student_data.py) are then analyzed exactly like each LLM and
@@ -20,8 +20,7 @@
 # equal student IDs, so each model is paired with the students it mirrors.
 #
 # Outputs: tables to analysis/output/<label>/, figures to analysis/output/figs/<label>/.
-# <label> is the OUT_LABEL environment variable if set (e.g. students_vs_llm_main, see
-# analysis/output/README.md), otherwise the run ids joined by "+".
+# <label> is the OUT_LABEL environment variable if set (e.g. students_only), otherwise the run ids joined by "+".
 
 suppressPackageStartupMessages({
   library(dplyr)
@@ -36,7 +35,8 @@ lmer <- function(...) lme4::lmer(..., control = lmerControl(optimizer = "bobyqa"
 
 # ---------------------------------------------------------------- settings
 args <- commandArgs(trailingOnly = TRUE)
-INPUT <- if (length(args)) args else "data/clean/simulated_responses.csv"
+if (!length(args)) stop("usage: Rscript analysis/01_analysis.R <responses.csv> [more.csv ...]", call. = FALSE)
+INPUT <- args
 # The paper adjusts for know/care, which were measured after treatment. Under
 # decision D1 they are model outputs here, so they are post-treatment too; the
 # main model leaves them out and a sensitivity model adds them.

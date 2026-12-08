@@ -1,6 +1,6 @@
 """Print full example conversations exactly as the models see them.
 
-    .venv/bin/python scripts/show_prompts.py [--n 2] [--out planning-docs/example_conversations.md]
+    .venv/bin/python scripts/show_prompts.py [--n 2] [--out docs/example_conversations.md]
 
 Answers shown between turns are placeholders; in a run they are the model's own replies.
 """
@@ -33,7 +33,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--n", type=int, default=1, help="personas per wave")
     ap.add_argument("--seed", type=int, default=7)
-    ap.add_argument("--out", default="planning-docs/example_conversations.md")
+    ap.add_argument("--out", default="docs/example_conversations.md")
     args = ap.parse_args()
     rng = random.Random(args.seed)
     rows = []

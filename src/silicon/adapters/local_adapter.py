@@ -2,7 +2,7 @@
 
 Sampling: like every other adapter, this sends NO sampling parameters (no temperature,
 top_p, top_k, min_p, seed), so the server's own defaults apply. This matches the
-"vendor default sampling" rule in planning-docs/backend_plan.md section 7. The effective
+"vendor default sampling" rule in docs/backend_plan.md section 7. The effective
 server defaults should be written down in the methods; see scripts/local_server.ps1.
 
 Thinking: Qwen-family chat templates reason by default. `thinking: disabled` in
